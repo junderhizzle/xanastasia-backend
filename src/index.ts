@@ -4,6 +4,7 @@ import cookie from '@fastify/cookie'
 import session from '@fastify/session'
 import gameAuthRoutes from './routes/game/auth'
 import adminAuthRoutes from './routes/admin/auth'
+import saveRoutes from './routes/game/saves'
 
 const SESSION_SECRET = process.env['SESSION_SECRET']
 if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
@@ -32,6 +33,7 @@ app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body,
 
 await app.register(gameAuthRoutes, { prefix: '/game/auth' })
 await app.register(adminAuthRoutes, { prefix: '/admin/auth' })
+await app.register(saveRoutes, { prefix: '/game/saves' })
 
 app.get('/health', async () => {
   return { status: 'ok', timestamp: new Date().toISOString() }
