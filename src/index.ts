@@ -2,6 +2,8 @@ import 'dotenv/config'
 import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
 import session from '@fastify/session'
+import gameAuthRoutes from './routes/game/auth'
+import adminAuthRoutes from './routes/admin/auth'
 
 const SESSION_SECRET = process.env['SESSION_SECRET']
 if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
@@ -21,6 +23,15 @@ await app.register(session, {
     maxAge: 60 * 60 * 24 * 7, // 7 days
   },
 })
+
+app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
+  if (!body || body.length === 0) { done(null, {}); return }
+  try { done(null, JSON.parse(body as string)) }
+  catch (err) { done(err as Error) }
+})
+
+await app.register(gameAuthRoutes, { prefix: '/game/auth' })
+await app.register(adminAuthRoutes, { prefix: '/admin/auth' })
 
 app.get('/health', async () => {
   return { status: 'ok', timestamp: new Date().toISOString() }
