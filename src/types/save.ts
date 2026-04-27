@@ -1,0 +1,139 @@
+// ─── Stat & Resist key literals ──────────────────────────────────────────────
+// Keep in sync with xanastasia/src/constants/StatKeys.ts
+
+export type StatKey = 'vitality' | 'brawn' | 'arcana' | 'piety' | 'cunning' | 'speed'
+export type ResistKey = 'resist_sharp' | 'resist_blunt' | 'resist_holy' | 'resist_unholy' | 'resist_poison' | 'resist_fire' | 'resist_ice'
+export type EquipmentSlot = 'head' | 'necklace' | 'cloak' | 'arms' | 'hands' | 'body' | 'waist' | 'legs' | 'feet' | 'weapon'
+
+// ─── Statistics & Resistances ────────────────────────────────────────────────
+
+export type Statistics = Record<StatKey, number>
+export type Resistances = Record<ResistKey, number>
+
+// ─── Affects ─────────────────────────────────────────────────────────────────
+
+export interface AffectState {
+  /** References an affect definition in game data config */
+  affectId: string
+  /** Turns remaining. null = persists until explicitly cleared */
+  remainingTurns: number | null
+}
+
+// ─── Character ───────────────────────────────────────────────────────────────
+
+export interface CharacterState {
+  name: string
+  /** ID of the character's current class from game data config */
+  classId: string
+  level: number
+  xp: number
+  currentHp: number
+  currentAp: number
+  statistics: Statistics
+  /** Item IDs in each slot. null = slot is empty */
+  equippedItems: Record<EquipmentSlot, string | null>
+  activeAffects: AffectState[]
+}
+
+// ─── Inventory ───────────────────────────────────────────────────────────────
+
+export interface EquipmentEntry {
+  /** Item ID from game data config */
+  itemId: string
+}
+
+export interface MaterialEntry {
+  materialId: string
+  quantity: number // 1 – 999
+}
+
+export interface ConsumableEntry {
+  itemId: string
+  quantity: number // 1 – 99
+}
+
+export interface InventoryState {
+  /** Unequipped gear. Max 99 entries */
+  equipment: EquipmentEntry[]
+  /** Stackable crafting materials */
+  materials: MaterialEntry[]
+  /** Consumable items. Max 10 slots */
+  consumables: ConsumableEntry[]
+  /** Key/quest items. Unlimited */
+  questItems: string[]
+}
+
+export const INVENTORY_LIMITS = {
+  EQUIPMENT: 99,
+  MATERIAL_STACK: 999,
+  CONSUMABLE_SLOTS: 10,
+  CONSUMABLE_STACK: 99,
+} as const
+
+// ─── Overworld ───────────────────────────────────────────────────────────────
+
+export interface DungeonCheckpoint {
+  dungeonId: string
+  checkpointId: string
+}
+
+export interface OverworldState {
+  currentNodeId: string
+  unlockedNodeIds: string[]
+  clearedDungeonIds: string[]
+  /** Set when the party saved while inside a dungeon. null = party is on overworld */
+  activeCheckpoint: DungeonCheckpoint | null
+}
+
+// ─── Quests ──────────────────────────────────────────────────────────────────
+
+export interface ActiveQuest {
+  questId: string
+  /** Keyed by objective ID, value is current progress count */
+  objectives: Record<string, number>
+}
+
+export interface QuestState {
+  activeQuests: ActiveQuest[]
+  completedQuestIds: string[]
+  /** Reserved for future use — quests cannot currently be failed in prototype */
+  failedQuestIds: string[]
+}
+
+// ─── Save Payload (full shape sent to / received from the API) ───────────────
+
+export interface SaveMetadata {
+  leaderName: string
+  leaderClass: string
+  playtimeSeconds: number
+  savedAt: string // ISO 8601
+}
+
+export interface SaveData {
+  party: CharacterState[]       // always 3 characters
+  inventory: InventoryState
+  overworld: OverworldState
+  quests: QuestState
+}
+
+export interface SavePayload {
+  slot: 1 | 2 | 3
+  metadata: SaveMetadata
+  data: SaveData
+}
+
+export interface SaveSlotSummary {
+  slot: 1 | 2 | 3
+  empty: true
+}
+
+export interface SaveSlotOccupied {
+  slot: 1 | 2 | 3
+  empty: false
+  leaderName: string
+  leaderClass: string
+  playtimeSeconds: number
+  savedAt: string
+}
+
+export type SaveSlot = SaveSlotSummary | SaveSlotOccupied

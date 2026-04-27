@@ -1,0 +1,15 @@
+import { pgTable, varchar, jsonb, boolean, timestamp } from 'drizzle-orm/pg-core'
+
+const gameDataColumns = {
+  id: varchar('id', { length: 64 }).primaryKey(),
+  name: varchar('name', { length: 128 }).notNull(),
+  data: jsonb('data').notNull(),
+  active: boolean('active').notNull().default(true),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+}
+
+export const enemies = pgTable('enemies', gameDataColumns)
+export const abilities = pgTable('abilities', gameDataColumns)
+export const items = pgTable('items', gameDataColumns)
+export const classes = pgTable('classes', gameDataColumns)
