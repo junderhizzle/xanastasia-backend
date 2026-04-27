@@ -4,6 +4,7 @@ import cookie from '@fastify/cookie'
 import session from '@fastify/session'
 import gameAuthRoutes from './routes/game/auth'
 import adminAuthRoutes from './routes/admin/auth'
+import adminDataRoutes from './routes/admin/data'
 import saveRoutes from './routes/game/saves'
 import gameDataRoutes from './routes/game/data'
 
@@ -34,6 +35,7 @@ app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body,
 
 await app.register(gameAuthRoutes, { prefix: '/game/auth' })
 await app.register(adminAuthRoutes, { prefix: '/admin/auth' })
+await app.register(adminDataRoutes, { prefix: '/admin/data' })
 await app.register(saveRoutes, { prefix: '/game/saves' })
 await app.register(gameDataRoutes, { prefix: '/game/data' })
 
