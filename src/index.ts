@@ -1,5 +1,6 @@
 import 'dotenv/config'
 import Fastify from 'fastify'
+import cors from '@fastify/cors'
 import cookie from '@fastify/cookie'
 import session from '@fastify/session'
 import gameAuthRoutes from './routes/game/auth'
@@ -15,6 +16,12 @@ if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
 
 const app = Fastify({ logger: true })
 
+const ALLOWED_ORIGINS = (process.env['ALLOWED_ORIGINS'] ?? 'http://localhost:5173').split(',')
+
+await app.register(cors, {
+  origin: ALLOWED_ORIGINS,
+  credentials: true,
+})
 await app.register(cookie)
 await app.register(session, {
   secret: SESSION_SECRET,
