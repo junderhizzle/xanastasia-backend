@@ -1,11 +1,16 @@
 import 'dotenv/config'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
 import cookie from '@fastify/cookie'
 import session from '@fastify/session'
+import staticFiles from '@fastify/static'
+import multipart from '@fastify/multipart'
 import gameAuthRoutes from './routes/game/auth'
 import adminAuthRoutes from './routes/admin/auth'
 import adminDataRoutes from './routes/admin/data'
+import adminAssetsRoutes from './routes/admin/assets'
 import saveRoutes from './routes/game/saves'
 import gameDataRoutes from './routes/game/data'
 
@@ -17,6 +22,13 @@ if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
 const app = Fastify({ logger: true })
 
 const ALLOWED_ORIGINS = (process.env['ALLOWED_ORIGINS'] ?? 'http://localhost:5173').split(',')
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+await app.register(staticFiles, {
+  root: path.join(__dirname, '..', 'public'),
+  prefix: '/',
+})
 
 await app.register(cors, {
   origin: ALLOWED_ORIGINS,
@@ -33,6 +45,7 @@ await app.register(session, {
     maxAge: 60 * 60 * 24 * 7, // 7 days
   },
 })
+await app.register(multipart)
 
 app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
   if (!body || body.length === 0) { done(null, {}); return }
@@ -43,6 +56,7 @@ app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body,
 await app.register(gameAuthRoutes, { prefix: '/game/auth' })
 await app.register(adminAuthRoutes, { prefix: '/admin/auth' })
 await app.register(adminDataRoutes, { prefix: '/admin/data' })
+await app.register(adminAssetsRoutes, { prefix: '/admin/assets' })
 await app.register(saveRoutes, { prefix: '/game/saves' })
 await app.register(gameDataRoutes, { prefix: '/game/data' })
 

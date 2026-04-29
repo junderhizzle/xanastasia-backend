@@ -1,0 +1,26 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "API",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+      "runtimeArgs": [
+        "--env-file=C:\\Users\\junde\\GameDev\\xanastasia-api\\.env",
+        "C:\\Users\\junde\\GameDev\\xanastasia-api\\node_modules\\tsx\\dist\\cli.mjs",
+        "watch",
+        "src/index.ts"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "Drizzle Studio",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+      "runtimeArgs": [
+        "--env-file=C:\\Users\\junde\\GameDev\\xanastasia-api\\.env",
+        "C:\\Users\\junde\\GameDev\\xanastasia-api\\node_modules\\.pnpm\\drizzle-kit@0.31.10\\node_modules\\drizzle-kit\\bin.cjs",
+        "studio"
+      ],
+      "port": 4983
+    }
+  ]
+}
