@@ -1,4 +1,7 @@
 import 'dotenv/config'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
 import cookie from '@fastify/cookie'
@@ -8,6 +11,9 @@ import adminAuthRoutes from './routes/admin/auth'
 import adminDataRoutes from './routes/admin/data'
 import saveRoutes from './routes/game/saves'
 import gameDataRoutes from './routes/game/data'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
+const ADMIN_HTML = readFileSync(join(__dirname, '../public/admin/index.html'), 'utf-8')
 
 const SESSION_SECRET = process.env['SESSION_SECRET']
 if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
@@ -45,6 +51,10 @@ await app.register(adminAuthRoutes, { prefix: '/admin/auth' })
 await app.register(adminDataRoutes, { prefix: '/admin/data' })
 await app.register(saveRoutes, { prefix: '/game/saves' })
 await app.register(gameDataRoutes, { prefix: '/game/data' })
+
+app.get('/admin', async (_request, reply) => {
+  return reply.type('text/html').send(ADMIN_HTML)
+})
 
 app.get('/health', async () => {
   return { status: 'ok', timestamp: new Date().toISOString() }

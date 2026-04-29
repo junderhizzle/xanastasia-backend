@@ -19,6 +19,14 @@ export interface AffectState {
   remainingTurns: number | null
 }
 
+// ─── Inventory ───────────────────────────────────────────────────────────────
+
+export interface EquipmentEntry {
+  itemId: string
+  /** Gem IDs socketed into each enhancement slot. null = slot is empty */
+  socketedGemIds: (string | null)[]
+}
+
 // ─── Character ───────────────────────────────────────────────────────────────
 
 export interface CharacterState {
@@ -30,21 +38,16 @@ export interface CharacterState {
   currentHp: number
   currentAp: number
   statistics: Statistics
-  /** Item IDs in each slot. null = slot is empty */
-  equippedItems: Record<EquipmentSlot, string | null>
+  /** Equipped gear in each slot. null = slot is empty */
+  equippedItems: Record<EquipmentSlot, EquipmentEntry | null>
   activeAffects: AffectState[]
-}
-
-// ─── Inventory ───────────────────────────────────────────────────────────────
-
-export interface EquipmentEntry {
-  /** Item ID from game data config */
-  itemId: string
+  /** Ability IDs known by this character, referencing game data ability definitions */
+  abilityIds: string[]
 }
 
 export interface MaterialEntry {
   materialId: string
-  quantity: number // 1 – 999
+  quantity: number  // 1 – 999
 }
 
 export interface ConsumableEntry {

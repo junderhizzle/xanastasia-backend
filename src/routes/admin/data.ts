@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import { db } from '../../db/index'
-import { enemies, abilities, items, classes } from '../../db/schema/game-data'
+import { enemies, abilities, items, classes, gems } from '../../db/schema/game-data'
 import { requireAdminAuth } from '../../lib/session'
 import { apiError } from '../../lib/errors'
 
@@ -118,6 +118,7 @@ const adminDataRoutes: FastifyPluginAsync = async (app) => {
   await app.register(makeAdminEntityRoutes(abilities), { prefix: '/abilities' })
   await app.register(makeAdminEntityRoutes(items), { prefix: '/items' })
   await app.register(makeAdminEntityRoutes(classes), { prefix: '/classes' })
+  await app.register(makeAdminEntityRoutes(gems), { prefix: '/gems' })
 }
 
 export default adminDataRoutes

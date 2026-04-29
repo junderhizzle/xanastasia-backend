@@ -2,7 +2,7 @@ import type { FastifyPluginAsync } from 'fastify'
 import { eq } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import { db } from '../../db/index'
-import { enemies, abilities, items, classes } from '../../db/schema/game-data'
+import { enemies, abilities, items, classes, gems } from '../../db/schema/game-data'
 import { apiError } from '../../lib/errors'
 
 type GameDataTable = typeof enemies | typeof abilities | typeof items | typeof classes
@@ -39,6 +39,7 @@ const gameDataRoutes: FastifyPluginAsync = async (app) => {
   await app.register(makeEntityRoutes(abilities), { prefix: '/abilities' })
   await app.register(makeEntityRoutes(items), { prefix: '/items' })
   await app.register(makeEntityRoutes(classes), { prefix: '/classes' })
+  await app.register(makeEntityRoutes(gems), { prefix: '/gems' })
 }
 
 export default gameDataRoutes

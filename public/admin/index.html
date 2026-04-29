@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xanastasia Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f0f1a;
+      --surface:  #1a1a2e;
+      --border:   #2e2e4a;
+      --accent:   #7c5cbf;
+      --accent-h: #9b7de0;
+      --danger:   #bf3c3c;
+      --danger-h: #e05050;
+      --ok:       #3cbf7c;
+      --text:     #d8d8e8;
+      --muted:    #888;
+      --radius:   6px;
+    }
+
+    body {
+      font: 14px/1.6 system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Login ──────────────────────────────────────── */
+
+    #screen-login {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      width: 320px;
+    }
+
+    .login-card h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .login-card p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── CMS shell ──────────────────────────────────── */
+
+    #screen-cms { display: flex; flex-direction: column; min-height: 100vh; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header h1 { font-size: 1rem; font-weight: 600; flex: 1; }
+    header span { color: var(--muted); font-size: 0.85rem; }
+
+    .cms-body { display: flex; flex: 1; overflow: hidden; }
+
+    /* ── Sidebar ────────────────────────────────────── */
+
+    .sidebar {
+      width: 160px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 0.75rem 0;
+    }
+
+    .sidebar-item {
+      display: block;
+      width: 100%;
+      padding: 0.6rem 1.25rem;
+      font: inherit;
+      font-size: 0.875rem;
+      text-align: left;
+      background: none;
+      border: none;
+      border-left: 2px solid transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .sidebar-item:hover { color: var(--text); }
+
+    .sidebar-item.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+    }
+
+    /* ── Main ───────────────────────────────────────── */
+
+    main { padding: 1.5rem; flex: 1; overflow-y: auto; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .toolbar h2 { font-size: 1rem; font-weight: 600; }
+
+    /* ── Table ──────────────────────────────────────── */
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { color: var(--muted); font-weight: 500; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    tr:hover td { background: var(--surface); }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-active   { background: #1a3a2a; color: var(--ok); }
+    .badge-inactive { background: #2e1a1a; color: var(--danger); }
+
+    .row-actions { display: flex; gap: 0.4rem; }
+
+    /* ── Buttons ────────────────────────────────────── */
+
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.9rem;
+      border: none;
+      border-radius: var(--radius);
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary   { background: var(--accent);  color: #fff; }
+    .btn-primary:hover { background: var(--accent-h); }
+
+    .btn-ghost  { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--border); }
+    .btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── Modal ──────────────────────────────────────── */
+
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 10;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      width: min(560px, 95vw);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 { font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    /* ── Form ───────────────────────────────────────── */
+
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 0.5rem 0.65rem;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input:disabled { opacity: 0.55; }
+    textarea { resize: vertical; font-family: 'Cascadia Code', 'Fira Mono', monospace; font-size: 0.8rem; }
+
+    .checkbox-row { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+    .checkbox-row input { width: auto; }
+
+    /* ── Feedback ───────────────────────────────────── */
+
+    .alert {
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .alert-error { background: #2e1a1a; border: 1px solid #5a2a2a; color: #e08080; }
+    .alert-ok    { background: #1a2e22; border: 1px solid #2a5a3c; color: #80e0a8; }
+
+    .empty { color: var(--muted); padding: 2rem; text-align: center; }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- ── Login ──────────────────────────────────────────── -->
+<div id="screen-login">
+  <div class="login-card">
+    <h1>Xanastasia Admin</h1>
+    <p>Sign in to manage game content.</p>
+    <div id="login-error" class="alert alert-error" hidden></div>
+    <div class="field">
+      <label for="login-username">Username</label>
+      <input id="login-username" type="text" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" autocomplete="current-password">
+    </div>
+    <button id="login-btn" class="btn-primary" style="width:100%">Sign in</button>
+  </div>
+</div>
+
+<!-- ── CMS ────────────────────────────────────────────── -->
+<div id="screen-cms" hidden>
+  <header>
+    <h1>Xanastasia Admin</h1>
+    <span id="admin-username"></span>
+    <button id="logout-btn" class="btn-ghost btn-sm">Logout</button>
+  </header>
+
+  <div class="cms-body">
+    <nav class="sidebar" id="sidebar">
+      <button class="sidebar-item" data-entity="enemies">Enemies</button>
+      <button class="sidebar-item" data-entity="abilities">Abilities</button>
+      <button class="sidebar-item" data-entity="items">Items</button>
+      <button class="sidebar-item" data-entity="classes">Classes</button>
+      <button class="sidebar-item" data-entity="gems">Gems</button>
+    </nav>
+
+    <main>
+      <div id="cms-alert" class="alert" hidden></div>
+
+      <div class="toolbar">
+        <h2 id="entity-label"></h2>
+        <button id="new-btn" class="btn-primary btn-sm">+ New</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Status</th>
+              <th>Updated</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="entity-tbody"></tbody>
+        </table>
+      </div>
+      <p id="entity-empty" class="empty" hidden>No records found.</p>
+    </main>
+  </div>
+</div>
+
+<!-- ── Modal ──────────────────────────────────────────── -->
+<div id="modal-overlay" class="overlay" hidden>
+  <div class="modal">
+    <h2 id="modal-title"></h2>
+    <div id="modal-alert" class="alert alert-error" hidden></div>
+
+    <div class="field">
+      <label for="f-id">ID <small style="color:var(--muted)">(lowercase, underscores)</small></label>
+      <input id="f-id" type="text" placeholder="e.g. cave_goblin">
+    </div>
+
+    <div class="field">
+      <label for="f-name">Name</label>
+      <input id="f-name" type="text">
+    </div>
+
+    <div class="field">
+      <label for="f-data">Data <small style="color:var(--muted)">(JSON)</small></label>
+      <textarea id="f-data" rows="14"></textarea>
+    </div>
+
+    <div class="field">
+      <label class="checkbox-row">
+        <input id="f-active" type="checkbox" checked>
+        Active
+      </label>
+    </div>
+
+    <div class="modal-footer">
+      <button id="modal-cancel" class="btn-ghost">Cancel</button>
+      <button id="modal-save" class="btn-primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = ''
+
+  // ── Entity config ──────────────────────────────────────
+  const ENTITIES = {
+    enemies: {
+      label: 'Enemies',
+      singular: 'Enemy',
+      defaultData: {
+        level: 1,
+        statistics: { vitality: 10, brawn: 10, arcana: 10, piety: 10, cunning: 10, speed: 10 },
+        resistances: { resist_sharp: 0, resist_blunt: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 },
+        abilityIds: [],
+        xpReward: 30,
+      },
+    },
+    abilities: {
+      label: 'Abilities',
+      singular: 'Ability',
+      defaultData: {
+        type: 'active',
+        apCost: 3,
+        target: 'single_enemy',
+        effects: [{ kind: 'damage', formula: 'brawn * 2', damageType: 'blunt' }],
+      },
+    },
+    items: {
+      label: 'Items',
+      singular: 'Item',
+      defaultData: {
+        type: 'equipment',
+        rarity: 'common',
+        slot: 'weapon',
+        enhancementSlots: 0,
+        modifiers: [],
+        abilityIds: [],
+      },
+    },
+    classes: {
+      label: 'Classes',
+      singular: 'Class',
+      defaultData: {
+        baseStatistics: { vitality: 10, brawn: 10, arcana: 10, piety: 10, cunning: 10, speed: 10 },
+        baseResistances: { resist_sharp: 0, resist_blunt: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 },
+        statGrowth: {},
+        abilities: [],
+      },
+    },
+    gems: {
+      label: 'Gems',
+      singular: 'Gem',
+      defaultData: {
+        color: 'fire',
+        modifier: { damage: 'fire', value: 5 },
+        materialCost: { materialId: '', quantity: 100 },
+        equipmentSlots: ['weapon'],
+        abilityId: null,
+      },
+    },
+  }
+
+  // ── State ──────────────────────────────────────────────
+  let currentKey = 'enemies'
+  let rows       = []
+  let editingId  = null
+
+  // ── Elements ───────────────────────────────────────────
+  const screenLogin  = document.getElementById('screen-login')
+  const screenCms    = document.getElementById('screen-cms')
+  const loginError   = document.getElementById('login-error')
+  const loginBtn     = document.getElementById('login-btn')
+  const adminUserEl  = document.getElementById('admin-username')
+  const cmsAlert     = document.getElementById('cms-alert')
+  const sidebar      = document.getElementById('sidebar')
+  const entityLabel  = document.getElementById('entity-label')
+  const newBtn       = document.getElementById('new-btn')
+  const tbody        = document.getElementById('entity-tbody')
+  const emptyMsg     = document.getElementById('entity-empty')
+  const overlay      = document.getElementById('modal-overlay')
+  const modalTitle   = document.getElementById('modal-title')
+  const modalAlert   = document.getElementById('modal-alert')
+  const modalSave    = document.getElementById('modal-save')
+  const fId          = document.getElementById('f-id')
+  const fName        = document.getElementById('f-name')
+  const fData        = document.getElementById('f-data')
+  const fActive      = document.getElementById('f-active')
+
+  // ── Init ───────────────────────────────────────────────
+  checkAuth()
+
+  // ── Auth ───────────────────────────────────────────────
+  async function checkAuth() {
+    try {
+      const res = await fetch(`${API}/admin/auth/me`, { credentials: 'include' })
+      if (res.ok) {
+        const body = await res.json()
+        enterCms(body.username)
+      } else {
+        showLogin()
+      }
+    } catch {
+      showLogin()
+    }
+  }
+
+  function showLogin() {
+    screenLogin.hidden = false
+    screenCms.hidden   = true
+  }
+
+  function enterCms(username) {
+    adminUserEl.textContent = username
+    screenLogin.hidden = true
+    screenCms.hidden   = false
+    switchEntity('enemies')
+  }
+
+  loginBtn.addEventListener('click', doLogin)
+  document.getElementById('login-password').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin()
+  })
+
+  async function doLogin() {
+    hideAlert(loginError)
+    loginBtn.disabled = true
+    try {
+      const res = await fetch(`${API}/admin/auth/login`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('login-username').value.trim(),
+          password: document.getElementById('login-password').value,
+        }),
+      })
+      if (res.ok) {
+        const body = await res.json()
+        enterCms(body.username)
+      } else {
+        const err = await res.json().catch(() => ({}))
+        showAlert(loginError, err.error ?? 'Login failed', 'error')
+      }
+    } catch {
+      showAlert(loginError, 'Network error', 'error')
+    } finally {
+      loginBtn.disabled = false
+    }
+  }
+
+  document.getElementById('logout-btn').addEventListener('click', async () => {
+    await fetch(`${API}/admin/auth/logout`, { method: 'POST', credentials: 'include' })
+    showLogin()
+  })
+
+  // ── Sidebar nav ────────────────────────────────────────
+  sidebar.addEventListener('click', e => {
+    const btn = e.target.closest('[data-entity]')
+    if (btn) switchEntity(btn.dataset.entity)
+  })
+
+  function switchEntity(key) {
+    currentKey = key
+    rows       = []
+    hideAlert(cmsAlert)
+
+    sidebar.querySelectorAll('.sidebar-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.entity === key)
+    })
+
+    const { label, singular } = ENTITIES[key]
+    entityLabel.textContent = label
+    newBtn.textContent      = `+ New ${singular}`
+
+    loadRows()
+  }
+
+  // ── Load ───────────────────────────────────────────────
+  async function loadRows() {
+    try {
+      const res = await fetch(`${API}/admin/data/${currentKey}`, { credentials: 'include' })
+      if (!res.ok) throw new Error('Failed to load')
+      rows = await res.json()
+      renderTable()
+    } catch (e) {
+      showAlert(cmsAlert, e.message, 'error')
+    }
+  }
+
+  // ── Render ─────────────────────────────────────────────
+  function renderTable() {
+    tbody.innerHTML = ''
+    emptyMsg.hidden = rows.length > 0
+    for (const row of rows) {
+      const tr = document.createElement('tr')
+      tr.innerHTML = `
+        <td><code style="font-size:0.8rem">${esc(row.id)}</code></td>
+        <td>${esc(row.name)}</td>
+        <td><span class="badge ${row.active ? 'badge-active' : 'badge-inactive'}">${row.active ? 'Active' : 'Inactive'}</span></td>
+        <td style="color:var(--muted);font-size:0.8rem">${fmtDate(row.updatedAt)}</td>
+        <td>
+          <div class="row-actions">
+            <button class="btn-ghost btn-sm" onclick="openEdit(${JSON.stringify(esc(row.id))})">Edit</button>
+            <button class="btn-ghost btn-sm" onclick="toggleActive(${JSON.stringify(esc(row.id))}, ${row.active})">${row.active ? 'Deactivate' : 'Activate'}</button>
+            <button class="btn-danger btn-sm" onclick="deleteRow(${JSON.stringify(esc(row.id))}, ${JSON.stringify(esc(row.name))})">Delete</button>
+          </div>
+        </td>
+      `
+      tbody.appendChild(tr)
+    }
+  }
+
+  // ── Modal open ─────────────────────────────────────────
+  newBtn.addEventListener('click', openCreate)
+
+  function openCreate() {
+    const { singular, defaultData } = ENTITIES[currentKey]
+    editingId              = null
+    modalTitle.textContent = `New ${singular}`
+    fId.value              = ''
+    fId.disabled           = false
+    fName.value            = ''
+    fData.value            = JSON.stringify(defaultData, null, 2)
+    fActive.checked        = true
+    hideAlert(modalAlert)
+    overlay.hidden         = false
+    fId.focus()
+  }
+
+  async function openEdit(id) {
+    hideAlert(modalAlert)
+    try {
+      const res = await fetch(`${API}/admin/data/${currentKey}/${encodeURIComponent(id)}`, { credentials: 'include' })
+      if (!res.ok) throw new Error('Failed to load record')
+      const record = await res.json()
+
+      editingId              = id
+      modalTitle.textContent = `Edit — ${record.name}`
+      fId.value              = record.id
+      fId.disabled           = true
+      fName.value            = record.name
+      fData.value            = JSON.stringify(record.data, null, 2)
+      fActive.checked        = record.active
+      hideAlert(modalAlert)
+      overlay.hidden         = false
+      fName.focus()
+    } catch (e) {
+      showAlert(cmsAlert, e.message, 'error')
+    }
+  }
+
+  // ── Modal save ─────────────────────────────────────────
+  document.getElementById('modal-cancel').addEventListener('click', () => { overlay.hidden = true })
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.hidden = true })
+
+  modalSave.addEventListener('click', async () => {
+    hideAlert(modalAlert)
+
+    let parsedData
+    try {
+      parsedData = JSON.parse(fData.value)
+    } catch {
+      showAlert(modalAlert, 'Data field is not valid JSON', 'error')
+      return
+    }
+
+    modalSave.disabled = true
+    const { singular } = ENTITIES[currentKey]
+
+    try {
+      if (editingId === null) {
+        const res = await fetch(`${API}/admin/data/${currentKey}`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: fId.value.trim(), name: fName.value.trim(), data: parsedData }),
+        })
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}))
+          showAlert(modalAlert, err.error ?? 'Create failed', 'error')
+          return
+        }
+      } else {
+        const res = await fetch(`${API}/admin/data/${currentKey}/${encodeURIComponent(editingId)}`, {
+          method: 'PATCH',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: fName.value.trim(), data: parsedData, active: fActive.checked }),
+        })
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}))
+          showAlert(modalAlert, err.error ?? 'Update failed', 'error')
+          return
+        }
+      }
+      overlay.hidden = true
+      await loadRows()
+      showAlert(cmsAlert, editingId ? `${singular} updated.` : `${singular} created.`, 'ok')
+    } catch {
+      showAlert(modalAlert, 'Network error', 'error')
+    } finally {
+      modalSave.disabled = false
+    }
+  })
+
+  // ── Delete ─────────────────────────────────────────────
+  async function deleteRow(id, name) {
+    const { singular } = ENTITIES[currentKey]
+    if (!confirm(`Delete "${name}"? This cannot be undone.`)) return
+    try {
+      const res = await fetch(`${API}/admin/data/${currentKey}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      })
+      if (!res.ok && res.status !== 204) throw new Error('Delete failed')
+      rows = rows.filter(r => r.id !== id)
+      renderTable()
+      showAlert(cmsAlert, `"${name}" deleted.`, 'ok')
+    } catch (e) {
+      showAlert(cmsAlert, e.message, 'error')
+    }
+  }
+
+  // ── Toggle active ──────────────────────────────────────
+  async function toggleActive(id, currentActive) {
+    try {
+      const res = await fetch(`${API}/admin/data/${currentKey}/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !currentActive }),
+      })
+      if (!res.ok) throw new Error('Update failed')
+      const updated = await res.json()
+      rows = rows.map(r => r.id === id ? { ...r, active: updated.active, updatedAt: updated.updatedAt } : r)
+      renderTable()
+    } catch (e) {
+      showAlert(cmsAlert, e.message, 'error')
+    }
+  }
+
+  // ── Helpers ────────────────────────────────────────────
+  function esc(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—'
+    return new Date(iso).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
+  }
+
+  function showAlert(el, msg, type) {
+    el.textContent = msg
+    el.className   = `alert alert-${type === 'ok' ? 'ok' : 'error'}`
+    el.hidden      = false
+  }
+
+  function hideAlert(el) { el.hidden = true }
+</script>
+</body>
+</html>
