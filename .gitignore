@@ -4,3 +4,4 @@ dist/
 *.env.local
 drizzle/meta/
 .claude/settings.local.json
+.claude/worktrees/
