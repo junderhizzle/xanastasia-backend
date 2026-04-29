@@ -12,6 +12,8 @@ export interface ClassAbility {
 // Read-only during gameplay; editable via admin console.
 
 export interface ClassDef {
+  spriteId: string | null
+  portraitId: string | null
   baseStatistics: Statistics
   baseResistances: Resistances
   /** Flat stat bonuses applied each level-up */

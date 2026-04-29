@@ -21,234 +21,118 @@
       --radius:   6px;
     }
 
-    body {
-      font: 14px/1.6 system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
+    body { font: 14px/1.6 system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
     /* ── Login ──────────────────────────────────────── */
-
-    #screen-login {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-    }
-
-    .login-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 2.5rem 2rem;
-      width: 320px;
-    }
-
-    .login-card h1 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      margin-bottom: 0.25rem;
-    }
-
-    .login-card p {
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-bottom: 1.5rem;
-    }
+    #screen-login { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2.5rem 2rem; width: 320px; }
+    .login-card h1 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .login-card p { color: var(--muted); font-size: 0.85rem; margin-bottom: 1.5rem; }
 
     /* ── CMS shell ──────────────────────────────────── */
-
     #screen-cms { display: flex; flex-direction: column; min-height: 100vh; }
-
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0.75rem 1.5rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
     header h1 { font-size: 1rem; font-weight: 600; flex: 1; }
     header span { color: var(--muted); font-size: 0.85rem; }
-
     .cms-body { display: flex; flex: 1; overflow: hidden; }
 
     /* ── Sidebar ────────────────────────────────────── */
-
-    .sidebar {
-      width: 160px;
-      flex-shrink: 0;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 0.75rem 0;
-    }
-
-    .sidebar-item {
-      display: block;
-      width: 100%;
-      padding: 0.6rem 1.25rem;
-      font: inherit;
-      font-size: 0.875rem;
-      text-align: left;
-      background: none;
-      border: none;
-      border-left: 2px solid transparent;
-      color: var(--muted);
-      cursor: pointer;
-      transition: color 0.15s, border-color 0.15s;
-    }
-
+    .sidebar { width: 160px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); padding: 0.75rem 0; }
+    .sidebar-section { padding: 0.5rem 1.25rem 0.25rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .sidebar-item { display: block; width: 100%; padding: 0.6rem 1.25rem; font: inherit; font-size: 0.875rem; text-align: left; background: none; border: none; border-left: 2px solid transparent; color: var(--muted); cursor: pointer; transition: color 0.15s, border-color 0.15s; }
     .sidebar-item:hover { color: var(--text); }
-
-    .sidebar-item.active {
-      color: var(--accent);
-      border-left-color: var(--accent);
-    }
+    .sidebar-item.active { color: var(--accent); border-left-color: var(--accent); }
 
     /* ── Main ───────────────────────────────────────── */
-
     main { padding: 1.5rem; flex: 1; overflow-y: auto; }
-
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 1rem;
-    }
-
+    .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; gap: 0.75rem; flex-wrap: wrap; }
     .toolbar h2 { font-size: 1rem; font-weight: 600; }
+    .toolbar-right { display: flex; gap: 0.5rem; align-items: center; }
 
     /* ── Table ──────────────────────────────────────── */
-
     .table-wrap { overflow-x: auto; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 0.6rem 0.75rem;
-      border-bottom: 1px solid var(--border);
-    }
-
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 500; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
-
     tr:hover td { background: var(--surface); }
-
-    .badge {
-      display: inline-block;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
     .badge-active   { background: #1a3a2a; color: var(--ok); }
     .badge-inactive { background: #2e1a1a; color: var(--danger); }
-
     .row-actions { display: flex; gap: 0.4rem; }
 
+    /* ── Asset grid ─────────────────────────────────── */
+    .asset-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+    .asset-filters input[type="text"] { width: 200px; }
+    .type-chips { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .chip { padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.15s; }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.75rem; }
+    .asset-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: border-color 0.15s; }
+    .asset-card:hover { border-color: var(--accent); }
+    .asset-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .asset-thumb { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--bg); }
+    .asset-thumb-placeholder { width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--muted); font-size: 2rem; }
+    .asset-meta { padding: 0.4rem 0.5rem; }
+    .asset-meta-type { font-size: 0.7rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .asset-meta-id { font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .asset-meta-tags { display: flex; gap: 0.25rem; flex-wrap: wrap; margin-top: 0.25rem; }
+    .tag { font-size: 0.65rem; background: var(--bg); border: 1px solid var(--border); border-radius: 3px; padding: 0.1rem 0.3rem; color: var(--muted); }
+    .asset-card-actions { display: flex; gap: 0.25rem; padding: 0.25rem 0.5rem 0.4rem; }
+
+    /* ── Upload drop zone ───────────────────────────── */
+    .dropzone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 2rem; text-align: center; color: var(--muted); cursor: pointer; transition: border-color 0.15s, color 0.15s; margin-bottom: 1rem; }
+    .dropzone:hover, .dropzone.drag-over { border-color: var(--accent); color: var(--accent); }
+    .dropzone input { display: none; }
+
     /* ── Buttons ────────────────────────────────────── */
-
-    button, .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.45rem 0.9rem;
-      border: none;
-      border-radius: var(--radius);
-      font: inherit;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
+    button, .btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.9rem; border: none; border-radius: var(--radius); font: inherit; font-size: 0.85rem; cursor: pointer; transition: background 0.15s; }
     .btn-primary   { background: var(--accent);  color: #fff; }
     .btn-primary:hover { background: var(--accent-h); }
-
     .btn-ghost  { background: transparent; color: var(--text); border: 1px solid var(--border); }
     .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-
     .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--border); }
     .btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
-
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
-
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
     /* ── Modal ──────────────────────────────────────── */
-
-    .overlay {
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,0.7);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 10;
-    }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.75rem;
-      width: min(560px, 95vw);
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 10; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; width: min(560px, 95vw); max-height: 90vh; overflow-y: auto; }
+    .modal-wide { width: min(900px, 95vw); }
     .modal h2 { font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
 
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.5rem;
-      margin-top: 1.25rem;
-    }
+    /* ── Asset picker ───────────────────────────────── */
+    .picker-filters { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+    .picker-filters input[type="text"] { flex: 1; min-width: 140px; }
+    .picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.5rem; max-height: 420px; overflow-y: auto; margin-bottom: 1rem; }
+    .picker-card { border: 2px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: border-color 0.15s; }
+    .picker-card:hover { border-color: var(--accent-h); }
+    .picker-card.selected { border-color: var(--accent); }
+    .picker-thumb { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--bg); }
+    .picker-label { padding: 0.3rem 0.4rem; font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ── Asset assignment button ────────────────────── */
+    .asset-assign-row { display: flex; align-items: center; gap: 0.5rem; }
+    .asset-preview-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); }
+    .asset-preview-placeholder { width: 48px; height: 48px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 1.25rem; }
 
     /* ── Form ───────────────────────────────────────── */
-
     .field { margin-bottom: 1rem; }
     .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
-
-    input[type="text"],
-    input[type="password"],
-    textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--text);
-      font: inherit;
-      font-size: 0.9rem;
-      padding: 0.5rem 0.65rem;
-      transition: border-color 0.15s;
-    }
-
+    input[type="text"], input[type="password"], textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font: inherit; font-size: 0.9rem; padding: 0.5rem 0.65rem; transition: border-color 0.15s; }
     input:focus, textarea:focus { outline: none; border-color: var(--accent); }
     input:disabled { opacity: 0.55; }
     textarea { resize: vertical; font-family: 'Cascadia Code', 'Fira Mono', monospace; font-size: 0.8rem; }
-
     .checkbox-row { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
     .checkbox-row input { width: auto; }
 
     /* ── Feedback ───────────────────────────────────── */
-
-    .alert {
-      padding: 0.6rem 0.85rem;
-      border-radius: var(--radius);
-      font-size: 0.85rem;
-      margin-bottom: 1rem;
-    }
-
+    .alert { padding: 0.6rem 0.85rem; border-radius: var(--radius); font-size: 0.85rem; margin-bottom: 1rem; }
     .alert-error { background: #2e1a1a; border: 1px solid #5a2a2a; color: #e08080; }
     .alert-ok    { background: #1a2e22; border: 1px solid #2a5a3c; color: #80e0a8; }
-
     .empty { color: var(--muted); padding: 2rem; text-align: center; }
-
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -282,41 +166,57 @@
 
   <div class="cms-body">
     <nav class="sidebar" id="sidebar">
-      <button class="sidebar-item" data-entity="enemies">Enemies</button>
-      <button class="sidebar-item" data-entity="abilities">Abilities</button>
-      <button class="sidebar-item" data-entity="items">Items</button>
-      <button class="sidebar-item" data-entity="classes">Classes</button>
-      <button class="sidebar-item" data-entity="gems">Gems</button>
+      <div class="sidebar-section">Game Data</div>
+      <button class="sidebar-item" data-section="entity" data-entity="enemies">Enemies</button>
+      <button class="sidebar-item" data-section="entity" data-entity="abilities">Abilities</button>
+      <button class="sidebar-item" data-section="entity" data-entity="items">Items</button>
+      <button class="sidebar-item" data-section="entity" data-entity="classes">Classes</button>
+      <button class="sidebar-item" data-section="entity" data-entity="gems">Gems</button>
+      <div class="sidebar-section" style="margin-top:0.5rem">Assets</div>
+      <button class="sidebar-item" data-section="assets">Library</button>
     </nav>
 
-    <main>
+    <!-- ── Entity view ── -->
+    <main id="view-entity" hidden>
       <div id="cms-alert" class="alert" hidden></div>
-
       <div class="toolbar">
         <h2 id="entity-label"></h2>
         <button id="new-btn" class="btn-primary btn-sm">+ New</button>
       </div>
-
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Status</th>
-              <th>Updated</th>
-              <th></th>
-            </tr>
-          </thead>
+          <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Updated</th><th></th></tr></thead>
           <tbody id="entity-tbody"></tbody>
         </table>
       </div>
       <p id="entity-empty" class="empty" hidden>No records found.</p>
     </main>
+
+    <!-- ── Asset library view ── -->
+    <main id="view-assets" hidden>
+      <div id="assets-alert" class="alert" hidden></div>
+      <div class="toolbar">
+        <h2>Asset Library</h2>
+        <button id="upload-btn" class="btn-primary btn-sm">+ Upload</button>
+      </div>
+      <div class="asset-filters">
+        <input type="text" id="asset-search" placeholder="Search by ID…" style="width:180px">
+        <div class="type-chips" id="type-chips">
+          <button class="chip active" data-type="">All</button>
+          <button class="chip" data-type="item_icon">Item Icon</button>
+          <button class="chip" data-type="item_image">Item Image</button>
+          <button class="chip" data-type="class_sprite">Class Sprite</button>
+          <button class="chip" data-type="class_portrait">Portrait</button>
+          <button class="chip" data-type="enemy">Enemy</button>
+        </div>
+      </div>
+      <div class="asset-grid" id="asset-grid"></div>
+      <p id="asset-empty" class="empty" hidden>No assets found.</p>
+    </main>
   </div>
 </div>
 
-<!-- ── Modal ──────────────────────────────────────────── -->
+<!-- ── Entity edit modal ───────────────────────────────── -->
 <div id="modal-overlay" class="overlay" hidden>
   <div class="modal">
     <h2 id="modal-title"></h2>
@@ -326,27 +226,78 @@
       <label for="f-id">ID <small style="color:var(--muted)">(lowercase, underscores)</small></label>
       <input id="f-id" type="text" placeholder="e.g. cave_goblin">
     </div>
-
     <div class="field">
       <label for="f-name">Name</label>
       <input id="f-name" type="text">
     </div>
 
+    <!-- Asset assignment rows (shown per entity type) -->
+    <div id="f-assets-section"></div>
+
     <div class="field">
       <label for="f-data">Data <small style="color:var(--muted)">(JSON)</small></label>
-      <textarea id="f-data" rows="14"></textarea>
+      <textarea id="f-data" rows="12"></textarea>
     </div>
-
     <div class="field">
-      <label class="checkbox-row">
-        <input id="f-active" type="checkbox" checked>
-        Active
-      </label>
+      <label class="checkbox-row"><input id="f-active" type="checkbox" checked> Active</label>
     </div>
-
     <div class="modal-footer">
       <button id="modal-cancel" class="btn-ghost">Cancel</button>
       <button id="modal-save" class="btn-primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Upload modal ────────────────────────────────────── -->
+<div id="upload-overlay" class="overlay" hidden>
+  <div class="modal">
+    <h2>Upload Asset</h2>
+    <div id="upload-alert" class="alert alert-error" hidden></div>
+    <div class="field">
+      <label>Type</label>
+      <div class="type-chips" id="upload-type-chips" style="gap:0.4rem">
+        <button class="chip active" data-type="item_icon">Item Icon</button>
+        <button class="chip" data-type="item_image">Item Image</button>
+        <button class="chip" data-type="class_sprite">Class Sprite</button>
+        <button class="chip" data-type="class_portrait">Portrait</button>
+        <button class="chip" data-type="enemy">Enemy</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="upload-tags">Tags <small style="color:var(--muted)">(comma-separated)</small></label>
+      <input id="upload-tags" type="text" placeholder="e.g. fire, sword, rare">
+    </div>
+    <div class="field">
+      <label for="upload-prompt">Generation prompt <small style="color:var(--muted)">(optional)</small></label>
+      <input id="upload-prompt" type="text" placeholder="e.g. fantasy iron sword, pixel art, dark background">
+    </div>
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+      <p>Drop images here or <strong>click to browse</strong></p>
+      <p style="font-size:0.8rem;margin-top:0.25rem">PNG, JPEG, WebP, GIF · max 10 MB each</p>
+    </div>
+    <div id="upload-queue" style="display:flex;flex-direction:column;gap:0.35rem"></div>
+    <div class="modal-footer">
+      <button id="upload-cancel" class="btn-ghost">Cancel</button>
+      <button id="upload-submit" class="btn-primary">Upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Asset picker modal ──────────────────────────────── -->
+<div id="picker-overlay" class="overlay" hidden>
+  <div class="modal modal-wide">
+    <h2 id="picker-title">Select Asset</h2>
+    <div class="picker-filters">
+      <input type="text" id="picker-search" placeholder="Search…">
+      <div class="type-chips" id="picker-type-chips"></div>
+    </div>
+    <div class="picker-grid" id="picker-grid"></div>
+    <p id="picker-empty" class="empty" hidden>No assets found.</p>
+    <div class="modal-footer">
+      <button id="picker-cancel" class="btn-ghost">Cancel</button>
+      <button id="picker-clear" class="btn-ghost">Clear</button>
+      <button id="picker-select" class="btn-primary" disabled>Select</button>
     </div>
   </div>
 </div>
@@ -357,86 +308,108 @@
   // ── Entity config ──────────────────────────────────────
   const ENTITIES = {
     enemies: {
-      label: 'Enemies',
-      singular: 'Enemy',
+      label: 'Enemies', singular: 'Enemy',
+      assetFields: [{ key: 'imageId', label: 'Image', type: 'enemy' }],
       defaultData: {
+        imageId: null,
         level: 1,
         statistics: { vitality: 10, brawn: 10, arcana: 10, piety: 10, cunning: 10, speed: 10 },
         resistances: { resist_sharp: 0, resist_blunt: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 },
-        abilityIds: [],
-        xpReward: 30,
+        abilityIds: [], xpReward: 30,
       },
     },
     abilities: {
-      label: 'Abilities',
-      singular: 'Ability',
-      defaultData: {
-        type: 'active',
-        apCost: 3,
-        target: 'single_enemy',
-        effects: [{ kind: 'damage', formula: 'brawn * 2', damageType: 'blunt' }],
-      },
+      label: 'Abilities', singular: 'Ability',
+      assetFields: [],
+      defaultData: { type: 'active', apCost: 3, target: 'single_enemy', effects: [{ kind: 'damage', formula: 'brawn * 2', damageType: 'blunt' }] },
     },
     items: {
-      label: 'Items',
-      singular: 'Item',
-      defaultData: {
-        type: 'equipment',
-        rarity: 'common',
-        slot: 'weapon',
-        enhancementSlots: 0,
-        modifiers: [],
-        abilityIds: [],
-      },
+      label: 'Items', singular: 'Item',
+      assetFields: [
+        { key: 'iconId',  label: 'Icon (inventory)',  type: 'item_icon' },
+        { key: 'imageId', label: 'Image (detail view)', type: 'item_image' },
+      ],
+      defaultData: { type: 'equipment', iconId: null, imageId: null, rarity: 'common', slot: 'weapon', enhancementSlots: 0, modifiers: [], abilityIds: [] },
     },
     classes: {
-      label: 'Classes',
-      singular: 'Class',
-      defaultData: {
-        baseStatistics: { vitality: 10, brawn: 10, arcana: 10, piety: 10, cunning: 10, speed: 10 },
-        baseResistances: { resist_sharp: 0, resist_blunt: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 },
-        statGrowth: {},
-        abilities: [],
-      },
+      label: 'Classes', singular: 'Class',
+      assetFields: [
+        { key: 'spriteId',   label: 'Sprite (combat)',    type: 'class_sprite' },
+        { key: 'portraitId', label: 'Portrait (party screen)', type: 'class_portrait' },
+      ],
+      defaultData: { spriteId: null, portraitId: null, baseStatistics: { vitality: 10, brawn: 10, arcana: 10, piety: 10, cunning: 10, speed: 10 }, baseResistances: { resist_sharp: 0, resist_blunt: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 }, statGrowth: {}, abilities: [] },
     },
     gems: {
-      label: 'Gems',
-      singular: 'Gem',
-      defaultData: {
-        color: 'fire',
-        modifier: { damage: 'fire', value: 5 },
-        materialCost: { materialId: '', quantity: 100 },
-        equipmentSlots: ['weapon'],
-        abilityId: null,
-      },
+      label: 'Gems', singular: 'Gem',
+      assetFields: [],
+      defaultData: { color: 'fire', modifier: { damage: 'fire', value: 5 }, materialCost: { materialId: '', quantity: 100 }, equipmentSlots: ['weapon'], abilityId: null },
     },
   }
 
   // ── State ──────────────────────────────────────────────
-  let currentKey = 'enemies'
-  let rows       = []
-  let editingId  = null
+  let currentSection  = 'entity'
+  let currentKey      = 'enemies'
+  let rows            = []
+  let editingId       = null
+  let editingAssets   = {}   // { iconId: assetId|null, imageId: assetId|null, … }
+  let assetCache      = {}   // id → asset row
+  let assetTypeFilter = ''
+  let assetSearchVal  = ''
+
+  // picker state
+  let pickerResolve   = null
+  let pickerSelected  = null
+  let pickerType      = ''
+
+  // upload state
+  let uploadType      = 'item_icon'
+  let uploadFiles     = []
 
   // ── Elements ───────────────────────────────────────────
-  const screenLogin  = document.getElementById('screen-login')
-  const screenCms    = document.getElementById('screen-cms')
-  const loginError   = document.getElementById('login-error')
-  const loginBtn     = document.getElementById('login-btn')
-  const adminUserEl  = document.getElementById('admin-username')
-  const cmsAlert     = document.getElementById('cms-alert')
-  const sidebar      = document.getElementById('sidebar')
-  const entityLabel  = document.getElementById('entity-label')
-  const newBtn       = document.getElementById('new-btn')
-  const tbody        = document.getElementById('entity-tbody')
-  const emptyMsg     = document.getElementById('entity-empty')
-  const overlay      = document.getElementById('modal-overlay')
-  const modalTitle   = document.getElementById('modal-title')
-  const modalAlert   = document.getElementById('modal-alert')
-  const modalSave    = document.getElementById('modal-save')
-  const fId          = document.getElementById('f-id')
-  const fName        = document.getElementById('f-name')
-  const fData        = document.getElementById('f-data')
-  const fActive      = document.getElementById('f-active')
+  const screenLogin   = document.getElementById('screen-login')
+  const screenCms     = document.getElementById('screen-cms')
+  const loginError    = document.getElementById('login-error')
+  const loginBtn      = document.getElementById('login-btn')
+  const adminUserEl   = document.getElementById('admin-username')
+  const sidebar       = document.getElementById('sidebar')
+
+  const viewEntity    = document.getElementById('view-entity')
+  const viewAssets    = document.getElementById('view-assets')
+  const cmsAlert      = document.getElementById('cms-alert')
+  const entityLabel   = document.getElementById('entity-label')
+  const newBtn        = document.getElementById('new-btn')
+  const tbody         = document.getElementById('entity-tbody')
+  const emptyMsg      = document.getElementById('entity-empty')
+
+  const assetsAlert   = document.getElementById('assets-alert')
+  const assetGrid     = document.getElementById('asset-grid')
+  const assetEmpty    = document.getElementById('asset-empty')
+  const uploadBtn     = document.getElementById('upload-btn')
+
+  const overlay       = document.getElementById('modal-overlay')
+  const modalTitle    = document.getElementById('modal-title')
+  const modalAlert    = document.getElementById('modal-alert')
+  const modalSave     = document.getElementById('modal-save')
+  const fId           = document.getElementById('f-id')
+  const fName         = document.getElementById('f-name')
+  const fData         = document.getElementById('f-data')
+  const fActive       = document.getElementById('f-active')
+  const fAssetsSection = document.getElementById('f-assets-section')
+
+  const uploadOverlay = document.getElementById('upload-overlay')
+  const uploadAlert   = document.getElementById('upload-alert')
+  const dropzone      = document.getElementById('dropzone')
+  const fileInput     = document.getElementById('file-input')
+  const uploadQueue   = document.getElementById('upload-queue')
+  const uploadSubmit  = document.getElementById('upload-submit')
+
+  const pickerOverlay = document.getElementById('picker-overlay')
+  const pickerTitle   = document.getElementById('picker-title')
+  const pickerGrid    = document.getElementById('picker-grid')
+  const pickerEmpty   = document.getElementById('picker-empty')
+  const pickerSearch  = document.getElementById('picker-search')
+  const pickerTypeChips = document.getElementById('picker-type-chips')
+  const pickerSelectBtn = document.getElementById('picker-select')
 
   // ── Init ───────────────────────────────────────────────
   checkAuth()
@@ -445,59 +418,34 @@
   async function checkAuth() {
     try {
       const res = await fetch(`${API}/admin/auth/me`, { credentials: 'include' })
-      if (res.ok) {
-        const body = await res.json()
-        enterCms(body.username)
-      } else {
-        showLogin()
-      }
-    } catch {
-      showLogin()
-    }
+      if (res.ok) { const b = await res.json(); enterCms(b.username) }
+      else showLogin()
+    } catch { showLogin() }
   }
 
-  function showLogin() {
-    screenLogin.hidden = false
-    screenCms.hidden   = true
-  }
+  function showLogin() { screenLogin.hidden = false; screenCms.hidden = true }
 
   function enterCms(username) {
     adminUserEl.textContent = username
-    screenLogin.hidden = true
-    screenCms.hidden   = false
-    switchEntity('enemies')
+    screenLogin.hidden = true; screenCms.hidden = false
+    switchSection('entity', 'enemies')
   }
 
   loginBtn.addEventListener('click', doLogin)
-  document.getElementById('login-password').addEventListener('keydown', e => {
-    if (e.key === 'Enter') doLogin()
-  })
+  document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin() })
 
   async function doLogin() {
-    hideAlert(loginError)
-    loginBtn.disabled = true
+    hideAlert(loginError); loginBtn.disabled = true
     try {
       const res = await fetch(`${API}/admin/auth/login`, {
-        method: 'POST',
-        credentials: 'include',
+        method: 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: document.getElementById('login-username').value.trim(),
-          password: document.getElementById('login-password').value,
-        }),
+        body: JSON.stringify({ username: document.getElementById('login-username').value.trim(), password: document.getElementById('login-password').value }),
       })
-      if (res.ok) {
-        const body = await res.json()
-        enterCms(body.username)
-      } else {
-        const err = await res.json().catch(() => ({}))
-        showAlert(loginError, err.error ?? 'Login failed', 'error')
-      }
-    } catch {
-      showAlert(loginError, 'Network error', 'error')
-    } finally {
-      loginBtn.disabled = false
-    }
+      if (res.ok) { const b = await res.json(); enterCms(b.username) }
+      else { const err = await res.json().catch(() => ({})); showAlert(loginError, err.error ?? 'Login failed', 'error') }
+    } catch { showAlert(loginError, 'Network error', 'error') }
+    finally { loginBtn.disabled = false }
   }
 
   document.getElementById('logout-btn').addEventListener('click', async () => {
@@ -507,39 +455,47 @@
 
   // ── Sidebar nav ────────────────────────────────────────
   sidebar.addEventListener('click', e => {
-    const btn = e.target.closest('[data-entity]')
-    if (btn) switchEntity(btn.dataset.entity)
+    const btn = e.target.closest('[data-section]')
+    if (!btn) return
+    const section = btn.dataset.section
+    const entity  = btn.dataset.entity
+    switchSection(section, entity)
   })
 
-  function switchEntity(key) {
-    currentKey = key
-    rows       = []
-    hideAlert(cmsAlert)
-
-    sidebar.querySelectorAll('.sidebar-item').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.entity === key)
+  function switchSection(section, entity) {
+    currentSection = section
+    sidebar.querySelectorAll('.sidebar-item').forEach(b => {
+      const match = section === 'assets'
+        ? b.dataset.section === 'assets'
+        : b.dataset.entity === entity
+      b.classList.toggle('active', match)
     })
 
-    const { label, singular } = ENTITIES[key]
-    entityLabel.textContent = label
-    newBtn.textContent      = `+ New ${singular}`
+    viewEntity.hidden = section !== 'entity'
+    viewAssets.hidden = section !== 'assets'
 
-    loadRows()
+    if (section === 'entity') {
+      currentKey = entity
+      rows = []
+      hideAlert(cmsAlert)
+      const { label, singular } = ENTITIES[entity]
+      entityLabel.textContent = label
+      newBtn.textContent = `+ New ${singular}`
+      loadRows()
+    } else {
+      loadAssets()
+    }
   }
 
-  // ── Load ───────────────────────────────────────────────
+  // ── Entity CRUD ────────────────────────────────────────
   async function loadRows() {
     try {
       const res = await fetch(`${API}/admin/data/${currentKey}`, { credentials: 'include' })
       if (!res.ok) throw new Error('Failed to load')
-      rows = await res.json()
-      renderTable()
-    } catch (e) {
-      showAlert(cmsAlert, e.message, 'error')
-    }
+      rows = await res.json(); renderTable()
+    } catch (e) { showAlert(cmsAlert, e.message, 'error') }
   }
 
-  // ── Render ─────────────────────────────────────────────
   function renderTable() {
     tbody.innerHTML = ''
     emptyMsg.hidden = rows.length > 0
@@ -550,33 +506,29 @@
         <td>${esc(row.name)}</td>
         <td><span class="badge ${row.active ? 'badge-active' : 'badge-inactive'}">${row.active ? 'Active' : 'Inactive'}</span></td>
         <td style="color:var(--muted);font-size:0.8rem">${fmtDate(row.updatedAt)}</td>
-        <td>
-          <div class="row-actions">
-            <button class="btn-ghost btn-sm" onclick="openEdit(${JSON.stringify(esc(row.id))})">Edit</button>
-            <button class="btn-ghost btn-sm" onclick="toggleActive(${JSON.stringify(esc(row.id))}, ${row.active})">${row.active ? 'Deactivate' : 'Activate'}</button>
-            <button class="btn-danger btn-sm" onclick="deleteRow(${JSON.stringify(esc(row.id))}, ${JSON.stringify(esc(row.name))})">Delete</button>
-          </div>
-        </td>
-      `
+        <td><div class="row-actions">
+          <button class="btn-ghost btn-sm" onclick="openEdit(${JSON.stringify(esc(row.id))})">Edit</button>
+          <button class="btn-ghost btn-sm" onclick="toggleActive(${JSON.stringify(esc(row.id))}, ${row.active})">${row.active ? 'Deactivate' : 'Activate'}</button>
+          <button class="btn-danger btn-sm" onclick="deleteRow(${JSON.stringify(esc(row.id))}, ${JSON.stringify(esc(row.name))})">Delete</button>
+        </div></td>`
       tbody.appendChild(tr)
     }
   }
 
-  // ── Modal open ─────────────────────────────────────────
   newBtn.addEventListener('click', openCreate)
 
   function openCreate() {
     const { singular, defaultData } = ENTITIES[currentKey]
-    editingId              = null
+    editingId = null
+    editingAssets = {}
     modalTitle.textContent = `New ${singular}`
-    fId.value              = ''
-    fId.disabled           = false
-    fName.value            = ''
-    fData.value            = JSON.stringify(defaultData, null, 2)
-    fActive.checked        = true
+    fId.value = ''; fId.disabled = false
+    fName.value = ''
+    fData.value = JSON.stringify(defaultData, null, 2)
+    fActive.checked = true
     hideAlert(modalAlert)
-    overlay.hidden         = false
-    fId.focus()
+    renderAssetFields()
+    overlay.hidden = false; fId.focus()
   }
 
   async function openEdit(id) {
@@ -585,20 +537,54 @@
       const res = await fetch(`${API}/admin/data/${currentKey}/${encodeURIComponent(id)}`, { credentials: 'include' })
       if (!res.ok) throw new Error('Failed to load record')
       const record = await res.json()
+      editingId = id
+      editingAssets = {}
 
-      editingId              = id
+      // extract asset ids from data into editingAssets
+      const assetFields = ENTITIES[currentKey].assetFields
+      for (const f of assetFields) {
+        editingAssets[f.key] = record.data?.[f.key] ?? null
+      }
+
       modalTitle.textContent = `Edit — ${record.name}`
-      fId.value              = record.id
-      fId.disabled           = true
-      fName.value            = record.name
-      fData.value            = JSON.stringify(record.data, null, 2)
-      fActive.checked        = record.active
+      fId.value = record.id; fId.disabled = true
+      fName.value = record.name
+      fData.value = JSON.stringify(record.data, null, 2)
+      fActive.checked = record.active
       hideAlert(modalAlert)
-      overlay.hidden         = false
-      fName.focus()
-    } catch (e) {
-      showAlert(cmsAlert, e.message, 'error')
+      renderAssetFields()
+      overlay.hidden = false; fName.focus()
+    } catch (e) { showAlert(cmsAlert, e.message, 'error') }
+  }
+
+  // ── Asset fields in entity modal ───────────────────────
+  function renderAssetFields() {
+    const fields = ENTITIES[currentKey].assetFields
+    fAssetsSection.innerHTML = ''
+    for (const f of fields) {
+      const assetId = editingAssets[f.key] ?? null
+      const asset   = assetId ? assetCache[assetId] : null
+      const div = document.createElement('div')
+      div.className = 'field'
+      div.innerHTML = `
+        <label>${esc(f.label)}</label>
+        <div class="asset-assign-row">
+          ${asset
+            ? `<img class="asset-preview-thumb" src="${esc(asset.url)}" alt="">`
+            : `<div class="asset-preview-placeholder">🖼</div>`}
+          <button class="btn-ghost btn-sm" data-asset-key="${esc(f.key)}" data-asset-type="${esc(f.type)}" onclick="openPicker(this)">
+            ${assetId ? 'Change' : 'Assign'}
+          </button>
+          ${assetId ? `<button class="btn-ghost btn-sm" style="color:var(--muted)" data-asset-key="${esc(f.key)}" onclick="clearAsset(this)">Clear</button>` : ''}
+          ${assetId ? `<span style="font-size:0.75rem;color:var(--muted)">${esc(assetId)}</span>` : ''}
+        </div>`
+      fAssetsSection.appendChild(div)
     }
+  }
+
+  function clearAsset(btn) {
+    editingAssets[btn.dataset.assetKey] = null
+    renderAssetFields()
   }
 
   // ── Modal save ─────────────────────────────────────────
@@ -607,78 +593,56 @@
 
   modalSave.addEventListener('click', async () => {
     hideAlert(modalAlert)
-
     let parsedData
-    try {
-      parsedData = JSON.parse(fData.value)
-    } catch {
-      showAlert(modalAlert, 'Data field is not valid JSON', 'error')
-      return
+    try { parsedData = JSON.parse(fData.value) }
+    catch { showAlert(modalAlert, 'Data field is not valid JSON', 'error'); return }
+
+    // merge asset ids back into data
+    const assetFields = ENTITIES[currentKey].assetFields
+    for (const f of assetFields) {
+      parsedData[f.key] = editingAssets[f.key] ?? null
     }
 
     modalSave.disabled = true
     const { singular } = ENTITIES[currentKey]
-
     try {
       if (editingId === null) {
         const res = await fetch(`${API}/admin/data/${currentKey}`, {
-          method: 'POST',
-          credentials: 'include',
+          method: 'POST', credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: fId.value.trim(), name: fName.value.trim(), data: parsedData }),
         })
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}))
-          showAlert(modalAlert, err.error ?? 'Create failed', 'error')
-          return
-        }
+        if (!res.ok) { const err = await res.json().catch(() => ({})); showAlert(modalAlert, err.error ?? 'Create failed', 'error'); return }
       } else {
         const res = await fetch(`${API}/admin/data/${currentKey}/${encodeURIComponent(editingId)}`, {
-          method: 'PATCH',
-          credentials: 'include',
+          method: 'PATCH', credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: fName.value.trim(), data: parsedData, active: fActive.checked }),
         })
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}))
-          showAlert(modalAlert, err.error ?? 'Update failed', 'error')
-          return
-        }
+        if (!res.ok) { const err = await res.json().catch(() => ({})); showAlert(modalAlert, err.error ?? 'Update failed', 'error'); return }
       }
       overlay.hidden = true
       await loadRows()
       showAlert(cmsAlert, editingId ? `${singular} updated.` : `${singular} created.`, 'ok')
-    } catch {
-      showAlert(modalAlert, 'Network error', 'error')
-    } finally {
-      modalSave.disabled = false
-    }
+    } catch { showAlert(modalAlert, 'Network error', 'error') }
+    finally { modalSave.disabled = false }
   })
 
-  // ── Delete ─────────────────────────────────────────────
   async function deleteRow(id, name) {
     const { singular } = ENTITIES[currentKey]
     if (!confirm(`Delete "${name}"? This cannot be undone.`)) return
     try {
-      const res = await fetch(`${API}/admin/data/${currentKey}/${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      })
+      const res = await fetch(`${API}/admin/data/${currentKey}/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'include' })
       if (!res.ok && res.status !== 204) throw new Error('Delete failed')
-      rows = rows.filter(r => r.id !== id)
-      renderTable()
+      rows = rows.filter(r => r.id !== id); renderTable()
       showAlert(cmsAlert, `"${name}" deleted.`, 'ok')
-    } catch (e) {
-      showAlert(cmsAlert, e.message, 'error')
-    }
+    } catch (e) { showAlert(cmsAlert, e.message, 'error') }
   }
 
-  // ── Toggle active ──────────────────────────────────────
   async function toggleActive(id, currentActive) {
     try {
       const res = await fetch(`${API}/admin/data/${currentKey}/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        credentials: 'include',
+        method: 'PATCH', credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ active: !currentActive }),
       })
@@ -686,27 +650,217 @@
       const updated = await res.json()
       rows = rows.map(r => r.id === id ? { ...r, active: updated.active, updatedAt: updated.updatedAt } : r)
       renderTable()
-    } catch (e) {
-      showAlert(cmsAlert, e.message, 'error')
+    } catch (e) { showAlert(cmsAlert, e.message, 'error') }
+  }
+
+  // ── Asset library ──────────────────────────────────────
+  let allAssets = []
+
+  async function loadAssets() {
+    hideAlert(assetsAlert)
+    try {
+      const params = new URLSearchParams({ limit: '200' })
+      if (assetTypeFilter) params.set('type', assetTypeFilter)
+      if (assetSearchVal)  params.set('search', assetSearchVal)
+      const res = await fetch(`${API}/admin/assets?${params}`, { credentials: 'include' })
+      if (!res.ok) throw new Error('Failed to load assets')
+      allAssets = await res.json()
+      allAssets.forEach(a => { assetCache[a.id] = a })
+      renderAssetGrid()
+    } catch (e) { showAlert(assetsAlert, e.message, 'error') }
+  }
+
+  function renderAssetGrid() {
+    assetGrid.innerHTML = ''
+    assetEmpty.hidden = allAssets.length > 0
+    for (const a of allAssets) {
+      const card = document.createElement('div')
+      card.className = 'asset-card'
+      card.innerHTML = `
+        <img class="asset-thumb" src="${esc(a.url)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="asset-thumb-placeholder" style="display:none">🖼</div>
+        <div class="asset-meta">
+          <div class="asset-meta-type">${esc(a.type.replace(/_/g, ' '))}</div>
+          <div class="asset-meta-id">${esc(a.id)}</div>
+          ${a.tags?.length ? `<div class="asset-meta-tags">${a.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+        </div>
+        <div class="asset-card-actions">
+          <button class="btn-danger btn-sm" onclick="deleteAsset(${JSON.stringify(esc(a.id))})">Delete</button>
+        </div>`
+      assetGrid.appendChild(card)
     }
   }
+
+  // type chip filter
+  document.getElementById('type-chips').addEventListener('click', e => {
+    const chip = e.target.closest('.chip')
+    if (!chip) return
+    document.querySelectorAll('#type-chips .chip').forEach(c => c.classList.remove('active'))
+    chip.classList.add('active')
+    assetTypeFilter = chip.dataset.type
+    loadAssets()
+  })
+
+  document.getElementById('asset-search').addEventListener('input', e => {
+    assetSearchVal = e.target.value.trim()
+    loadAssets()
+  })
+
+  async function deleteAsset(id) {
+    if (!confirm('Delete this asset? This cannot be undone.')) return
+    try {
+      const res = await fetch(`${API}/admin/assets/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'include' })
+      if (!res.ok && res.status !== 204) throw new Error('Delete failed')
+      delete assetCache[id]
+      allAssets = allAssets.filter(a => a.id !== id)
+      renderAssetGrid()
+    } catch (e) { showAlert(assetsAlert, e.message, 'error') }
+  }
+
+  // ── Upload modal ───────────────────────────────────────
+  uploadBtn.addEventListener('click', () => {
+    uploadFiles = []
+    uploadQueue.innerHTML = ''
+    document.getElementById('upload-tags').value = ''
+    document.getElementById('upload-prompt').value = ''
+    hideAlert(uploadAlert)
+    uploadOverlay.hidden = false
+  })
+
+  document.getElementById('upload-cancel').addEventListener('click', () => { uploadOverlay.hidden = true })
+  uploadOverlay.addEventListener('click', e => { if (e.target === uploadOverlay) uploadOverlay.hidden = true })
+
+  document.getElementById('upload-type-chips').addEventListener('click', e => {
+    const chip = e.target.closest('.chip')
+    if (!chip) return
+    document.querySelectorAll('#upload-type-chips .chip').forEach(c => c.classList.remove('active'))
+    chip.classList.add('active')
+    uploadType = chip.dataset.type
+  })
+
+  dropzone.addEventListener('click', () => fileInput.click())
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag-over') })
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'))
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault(); dropzone.classList.remove('drag-over')
+    addFilesToQueue([...e.dataTransfer.files])
+  })
+  fileInput.addEventListener('change', () => { addFilesToQueue([...fileInput.files]); fileInput.value = '' })
+
+  function addFilesToQueue(files) {
+    for (const f of files) {
+      if (!['image/png','image/jpeg','image/webp','image/gif'].includes(f.type)) continue
+      uploadFiles.push(f)
+      const row = document.createElement('div')
+      row.style.cssText = 'display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--muted)'
+      row.innerHTML = `<span>📄</span><span>${esc(f.name)}</span><span style="margin-left:auto">${(f.size/1024).toFixed(0)} KB</span>`
+      uploadQueue.appendChild(row)
+    }
+  }
+
+  uploadSubmit.addEventListener('click', async () => {
+    if (!uploadFiles.length) { showAlert(uploadAlert, 'No files selected', 'error'); return }
+    hideAlert(uploadAlert)
+    uploadSubmit.disabled = true
+    const tags   = document.getElementById('upload-tags').value.trim()
+    const prompt = document.getElementById('upload-prompt').value.trim()
+    let ok = 0, fail = 0
+    for (const file of uploadFiles) {
+      const fd = new FormData()
+      fd.append('type', uploadType)
+      if (tags)   fd.append('tags', tags)
+      if (prompt) fd.append('prompt', prompt)
+      fd.append('file', file)
+      try {
+        const res = await fetch(`${API}/admin/assets/upload`, { method: 'POST', credentials: 'include', body: fd })
+        if (res.ok) { const a = await res.json(); assetCache[a.id] = a; ok++ }
+        else { const err = await res.json().catch(() => ({})); showAlert(uploadAlert, err.message ?? `Upload failed (${res.status})`, 'error'); fail++ }
+      } catch (e) { showAlert(uploadAlert, e.message ?? 'Network error', 'error'); fail++ }
+    }
+    uploadSubmit.disabled = false
+    if (fail > 0) showAlert(uploadAlert, `${ok} uploaded, ${fail} failed`, 'error')
+    else { uploadOverlay.hidden = true; if (currentSection === 'assets') loadAssets() }
+  })
+
+  // ── Asset picker ───────────────────────────────────────
+  async function openPicker(btn) {
+    pickerType = btn.dataset.assetType
+    const key  = btn.dataset.assetKey
+    pickerSelected = editingAssets[key] ?? null
+
+    pickerTitle.textContent = `Select — ${ENTITIES[currentKey].assetFields.find(f => f.key === key)?.label ?? 'Asset'}`
+
+    // build type chips — always locked to the field's type, but allow "all" as override
+    pickerTypeChips.innerHTML = `
+      <button class="chip active" data-type="${esc(pickerType)}">${esc(pickerType.replace(/_/g,' '))}</button>`
+
+    pickerSearch.value = ''
+    await loadPickerAssets()
+    pickerSelectBtn.disabled = pickerSelected === null
+    pickerOverlay.hidden = false
+
+    pickerOverlay._key = key
+  }
+
+  async function loadPickerAssets() {
+    const params = new URLSearchParams({ type: pickerType, limit: '200' })
+    const search = pickerSearch.value.trim()
+    if (search) params.set('search', search)
+    try {
+      const res = await fetch(`${API}/admin/assets?${params}`, { credentials: 'include' })
+      const list = await res.json()
+      list.forEach(a => { assetCache[a.id] = a })
+      renderPickerGrid(list)
+    } catch { pickerGrid.innerHTML = '<p class="empty">Failed to load</p>' }
+  }
+
+  function renderPickerGrid(list) {
+    pickerGrid.innerHTML = ''
+    pickerEmpty.hidden = list.length > 0
+    for (const a of list) {
+      const card = document.createElement('div')
+      card.className = 'picker-card' + (a.id === pickerSelected ? ' selected' : '')
+      card.dataset.id = a.id
+      card.innerHTML = `
+        <img class="picker-thumb" src="${esc(a.url)}" alt="" loading="lazy">
+        <div class="picker-label">${esc(a.id)}</div>`
+      card.addEventListener('click', () => {
+        pickerSelected = a.id
+        pickerGrid.querySelectorAll('.picker-card').forEach(c => c.classList.toggle('selected', c.dataset.id === a.id))
+        pickerSelectBtn.disabled = false
+      })
+      pickerGrid.appendChild(card)
+    }
+  }
+
+  pickerSearch.addEventListener('input', loadPickerAssets)
+
+  document.getElementById('picker-cancel').addEventListener('click', () => { pickerOverlay.hidden = true })
+  pickerOverlay.addEventListener('click', e => { if (e.target === pickerOverlay) pickerOverlay.hidden = true })
+
+  document.getElementById('picker-clear').addEventListener('click', () => {
+    const key = pickerOverlay._key
+    editingAssets[key] = null
+    pickerOverlay.hidden = true
+    renderAssetFields()
+  })
+
+  pickerSelectBtn.addEventListener('click', () => {
+    const key = pickerOverlay._key
+    editingAssets[key] = pickerSelected
+    pickerOverlay.hidden = true
+    renderAssetFields()
+  })
 
   // ── Helpers ────────────────────────────────────────────
   function esc(str) {
     return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
   }
-
   function fmtDate(iso) {
     if (!iso) return '—'
     return new Date(iso).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
   }
-
-  function showAlert(el, msg, type) {
-    el.textContent = msg
-    el.className   = `alert alert-${type === 'ok' ? 'ok' : 'error'}`
-    el.hidden      = false
-  }
-
+  function showAlert(el, msg, type) { el.textContent = msg; el.className = `alert alert-${type === 'ok' ? 'ok' : 'error'}`; el.hidden = false }
   function hideAlert(el) { el.hidden = true }
 </script>
 </body>

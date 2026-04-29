@@ -5,6 +5,7 @@ import type { Statistics, Resistances } from './save'
 // Read-only during gameplay; editable via admin console.
 
 export interface EnemyDef {
+  imageId: string | null
   level: number
   statistics: Statistics
   resistances: Resistances

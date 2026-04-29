@@ -7,7 +7,7 @@ import { enemies, abilities, items, classes, gems } from '../../db/schema/game-d
 import { requireAdminAuth } from '../../lib/session'
 import { apiError } from '../../lib/errors'
 
-type GameDataTable = typeof enemies | typeof abilities | typeof items | typeof classes
+type GameDataTable = typeof enemies | typeof abilities | typeof items | typeof classes | typeof gems
 
 const createBody = z.object({
   id: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/, 'ID may only contain lowercase letters, numbers, and underscores'),

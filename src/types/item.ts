@@ -9,6 +9,8 @@ export type ItemRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' |
 
 export interface EquipmentDef {
   type: 'equipment'
+  iconId: string | null
+  imageId: string | null
   rarity: ItemRarity
   slot: EquipmentSlot
   /** Number of gem enhancement slots on this item */
@@ -28,6 +30,8 @@ export type ConsumableEffect =
 
 export interface ConsumableDef {
   type: 'consumable'
+  iconId: string | null
+  imageId: string | null
   rarity: ItemRarity
   /** 1–2 effects (restore HP, restore AP, or both) */
   effects: ConsumableEffect[]
@@ -39,6 +43,8 @@ export interface ConsumableDef {
 
 export interface QuestItemDef {
   type: 'quest'
+  iconId: string | null
+  imageId: string | null
 }
 
 // ─── ItemDef ──────────────────────────────────────────────────────────────────
