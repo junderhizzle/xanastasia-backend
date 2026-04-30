@@ -912,6 +912,7 @@
         if (!res.ok) { const err = await res.json().catch(() => ({})); showAlert(modalAlert, err.error ?? 'Update failed', 'error'); return }
       }
       overlay.hidden = true
+      if (currentKey === 'abilities') allAbilitiesCache = []
       await loadRows()
       showAlert(cmsAlert, editingId ? `${singular} updated.` : `${singular} created.`, 'ok')
     } catch { showAlert(modalAlert, 'Network error', 'error') }
@@ -1675,10 +1676,12 @@
     abilityPickerCallback  = callback
     abilityPickerScopeFilter = scopeFilter
     document.getElementById('ability-picker-search').value = ''
-    try {
-      const res = await fetch(`${API}/admin/data/abilities`, { credentials: 'include' })
-      if (res.ok) allAbilitiesCache = await res.json()
-    } catch { /* keep stale cache on network error */ }
+    if (!allAbilitiesCache.length) {
+      try {
+        const res = await fetch(`${API}/admin/data/abilities`, { credentials: 'include' })
+        if (res.ok) allAbilitiesCache = await res.json()
+      } catch { /* ignore */ }
+    }
     renderAbilityPickerList('')
     document.getElementById('ability-picker-overlay').hidden = false
   }
