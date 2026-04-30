@@ -75,17 +75,12 @@ export const INVENTORY_LIMITS = {
 
 // ─── Overworld ───────────────────────────────────────────────────────────────
 
-export interface DungeonCheckpoint {
-  dungeonId: string
-  checkpointId: string
-}
-
 export interface OverworldState {
   currentNodeId: string
   unlockedNodeIds: string[]
   clearedDungeonIds: string[]
-  /** Set when the party saved while inside a dungeon. null = party is on overworld */
-  activeCheckpoint: DungeonCheckpoint | null
+  /** Set when the party is inside a dungeon. null = party is on the overworld */
+  activeDungeonId: string | null
 }
 
 // ─── Quests ──────────────────────────────────────────────────────────────────

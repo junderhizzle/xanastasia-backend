@@ -198,6 +198,9 @@
       <button class="sidebar-item" data-section="entity" data-entity="items">Items</button>
       <button class="sidebar-item" data-section="entity" data-entity="classes">Classes</button>
       <button class="sidebar-item" data-section="entity" data-entity="gems">Gems</button>
+      <div class="sidebar-section" style="margin-top:0.5rem">World</div>
+      <button class="sidebar-item" data-section="entity" data-entity="dungeons">Dungeons</button>
+      <button class="sidebar-item" data-section="entity" data-entity="overworld-nodes">Overworld Nodes</button>
       <div class="sidebar-section" style="margin-top:0.5rem">Assets</div>
       <button class="sidebar-item" data-section="assets">Library</button>
     </nav>
@@ -540,6 +543,30 @@
       label: 'Gems', singular: 'Gem',
       assetFields: [],
       defaultData: { color: 'fire', modifier: { damage: 'fire', value: 5 }, materialCost: { materialId: '', quantity: 100 }, equipmentSlots: ['weapon'], abilityId: null },
+    },
+    dungeons: {
+      label: 'Dungeons', singular: 'Dungeon',
+      assetFields: [],
+      defaultData: {
+        description: '',
+        recommendedLevel: 1,
+        isRepeatable: false,
+        nodes: [
+          { type: 'boss', enemies: [], partyRecovery: false, entranceMessage: '' }
+        ],
+      },
+    },
+    'overworld-nodes': {
+      label: 'Overworld Nodes', singular: 'Overworld Node',
+      assetFields: [],
+      defaultData: {
+        nodeType: 'dungeon',
+        hidden: false,
+        unlockConditions: [],
+        unlockMessage: null,
+        connections: [],
+        dungeonId: null,
+      },
     },
   }
 
