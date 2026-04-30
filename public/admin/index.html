@@ -663,6 +663,8 @@
       fName.value = record.name
       fData.value = JSON.stringify(record.data, null, 2)
       fActive.checked = record.active
+      const assetIds = ENTITIES[currentKey].assetFields.map(f => editingAssets[f.key]).filter(Boolean)
+      await ensureAssetsInCache(assetIds)
       hideAlert(modalAlert)
       renderAssetFields()
       renderClassSection(record.data?.tier ?? 1, record.data?.parentClassId ?? null)
@@ -672,6 +674,16 @@
   }
 
   // ── Asset fields in entity modal ───────────────────────
+  async function ensureAssetsInCache(ids) {
+    const missing = ids.filter(id => id && !assetCache[id])
+    await Promise.all(missing.map(async id => {
+      try {
+        const res = await fetch(`${API}/admin/assets/${encodeURIComponent(id)}`, { credentials: 'include' })
+        if (res.ok) { const a = await res.json(); assetCache[a.id] = a }
+      } catch {}
+    }))
+  }
+
   function renderAssetFields() {
     const fields = ENTITIES[currentKey].assetFields
     fAssetsSection.innerHTML = ''
@@ -1216,16 +1228,27 @@
     pickerOverlay._key = key
   }
 
+  let pickerAllAssets = []
+
   async function loadPickerAssets() {
     const params = new URLSearchParams({ type: pickerType, limit: '200' })
-    const search = pickerSearch.value.trim()
-    if (search) params.set('search', search)
     try {
       const res = await fetch(`${API}/admin/assets?${params}`, { credentials: 'include' })
-      const list = await res.json()
-      list.forEach(a => { assetCache[a.id] = a })
-      renderPickerGrid(list)
+      pickerAllAssets = await res.json()
+      pickerAllAssets.forEach(a => { assetCache[a.id] = a })
+      filterAndRenderPicker()
     } catch { pickerGrid.innerHTML = '<p class="empty">Failed to load</p>' }
+  }
+
+  function filterAndRenderPicker() {
+    const q = pickerSearch.value.trim().toLowerCase()
+    const filtered = q
+      ? pickerAllAssets.filter(a =>
+          a.id.toLowerCase().includes(q) ||
+          (a.tags ?? []).some(t => t.toLowerCase().includes(q))
+        )
+      : pickerAllAssets
+    renderPickerGrid(filtered)
   }
 
   function renderPickerGrid(list) {
@@ -1247,7 +1270,7 @@
     }
   }
 
-  pickerSearch.addEventListener('input', loadPickerAssets)
+  pickerSearch.addEventListener('input', filterAndRenderPicker)
 
   document.getElementById('picker-cancel').addEventListener('click', () => { pickerOverlay.hidden = true })
   pickerOverlay.addEventListener('click', e => { if (e.target === pickerOverlay) pickerOverlay.hidden = true })
