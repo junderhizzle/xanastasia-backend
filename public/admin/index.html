@@ -255,6 +255,16 @@
     <!-- Asset assignment rows (shown per entity type) -->
     <div id="f-assets-section"></div>
 
+    <!-- Class-specific fields (classes only) -->
+    <div id="f-class-section" hidden>
+      <div class="field">
+        <label for="f-parent-class">Parent Class <small style="color:var(--muted)">(leave empty for Tier 1 base classes)</small></label>
+        <select id="f-parent-class">
+          <option value="">None — Base class (Tier 1)</option>
+        </select>
+      </div>
+    </div>
+
     <!-- Ability assignment (classes only) -->
     <div id="f-abilities-section" hidden>
       <div class="field">
@@ -608,6 +618,7 @@
     fActive.checked = true
     hideAlert(modalAlert)
     renderAssetFields()
+    renderParentClassField(null)
     renderAbilitiesSection()
     overlay.hidden = false; fId.focus()
   }
@@ -644,6 +655,7 @@
       fActive.checked = record.active
       hideAlert(modalAlert)
       renderAssetFields()
+      renderParentClassField(record.data?.parentClassId ?? null)
       renderAbilitiesSection()
       overlay.hidden = false; fName.focus()
     } catch (e) { showAlert(cmsAlert, e.message, 'error') }
@@ -783,6 +795,39 @@
   document.getElementById('ability-picker-cancel').addEventListener('click', () => { abilityPickerOverlay.hidden = true })
   abilityPickerOverlay.addEventListener('click', e => { if (e.target === abilityPickerOverlay) abilityPickerOverlay.hidden = true })
 
+  // ── Parent class selector (classes only) ───────────────
+  let classOptionsCache  = null
+  const fClassSection    = document.getElementById('f-class-section')
+  const fParentClass     = document.getElementById('f-parent-class')
+
+  async function loadClassOptions() {
+    if (classOptionsCache) return classOptionsCache
+    try {
+      const res = await fetch(`${API}/admin/data/classes`, { credentials: 'include' })
+      if (!res.ok) return []
+      classOptionsCache = await res.json()
+      return classOptionsCache
+    } catch { return [] }
+  }
+
+  async function renderParentClassField(currentParentId) {
+    fClassSection.hidden = currentKey !== 'classes'
+    if (currentKey !== 'classes') return
+
+    const list = await loadClassOptions()
+
+    // rebuild options, excluding the class being edited
+    fParentClass.innerHTML = '<option value="">None — Base class (Tier 1)</option>'
+    for (const c of list) {
+      if (c.id === editingId) continue   // can't be its own parent
+      const opt = document.createElement('option')
+      opt.value = c.id
+      opt.textContent = `${c.name} (${c.id})`
+      fParentClass.appendChild(opt)
+    }
+    fParentClass.value = currentParentId ?? ''
+  }
+
   // ── Modal save ─────────────────────────────────────────
   document.getElementById('modal-cancel').addEventListener('click', () => { overlay.hidden = true })
   overlay.addEventListener('click', e => { if (e.target === overlay) overlay.hidden = true })
@@ -799,8 +844,9 @@
       parsedData[f.key] = editingAssets[f.key] ?? null
     }
 
-    // merge ability assignments for classes
+    // merge class-specific fields
     if (currentKey === 'classes') {
+      parsedData.parentClassId = fParentClass.value || null
       parsedData.abilities = editingAbilities.map(({ abilityId, unlockLevel }) => ({ abilityId, unlockLevel }))
     }
 
@@ -823,6 +869,7 @@
         if (!res.ok) { const err = await res.json().catch(() => ({})); showAlert(modalAlert, err.error ?? 'Update failed', 'error'); return }
       }
       overlay.hidden = true
+      if (currentKey === 'classes') classOptionsCache = null
       await loadRows()
       showAlert(cmsAlert, editingId ? `${singular} updated.` : `${singular} created.`, 'ok')
     } catch { showAlert(modalAlert, 'Network error', 'error') }
