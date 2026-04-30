@@ -85,6 +85,18 @@
     .tag-input-row { display: flex; gap: 0.5rem; }
     .tag-list { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.5rem; min-height: 1.5rem; }
 
+    /* ── Ability assignment ─────────────────────────────── */
+    .ability-rows { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .ability-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+    .ability-row:last-child { border-bottom: none; }
+    .ability-row-name { flex: 1; min-width: 0; }
+    .ability-row-id { display: block; font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ability-lvl { width: 56px; padding: 0.25rem 0.4rem; font-size: 0.85rem; }
+    .ability-picker-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.75rem; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 0.875rem; transition: background 0.1s; }
+    .ability-picker-item:last-child { border-bottom: none; }
+    .ability-picker-item:hover:not([aria-disabled]) { background: var(--bg); }
+    .ability-picker-item[aria-disabled] { opacity: 0.4; cursor: default; }
+
     /* ── Upload drop zone ───────────────────────────── */
     .dropzone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 2rem; text-align: center; color: var(--muted); cursor: pointer; transition: border-color 0.15s, color 0.15s; margin-bottom: 1rem; }
     .dropzone:hover, .dropzone.drag-over { border-color: var(--accent); color: var(--accent); }
@@ -243,9 +255,18 @@
     <!-- Asset assignment rows (shown per entity type) -->
     <div id="f-assets-section"></div>
 
+    <!-- Ability assignment (classes only) -->
+    <div id="f-abilities-section" hidden>
+      <div class="field">
+        <label>Abilities</label>
+        <div id="ability-rows" class="ability-rows"></div>
+        <button id="add-ability-btn" class="btn-ghost btn-sm" style="margin-top:0.5rem">+ Add Ability</button>
+      </div>
+    </div>
+
     <div class="field">
       <label for="f-data">Data <small style="color:var(--muted)">(JSON)</small></label>
-      <textarea id="f-data" rows="12"></textarea>
+      <textarea id="f-data" rows="8"></textarea>
     </div>
     <div class="field">
       <label class="checkbox-row"><input id="f-active" type="checkbox" checked> Active</label>
@@ -289,6 +310,20 @@
     <div class="modal-footer">
       <button id="upload-cancel" class="btn-ghost">Cancel</button>
       <button id="upload-submit" class="btn-primary">Upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Ability picker modal ────────────────────────────── -->
+<div id="ability-picker-overlay" class="overlay" hidden>
+  <div class="modal">
+    <h2>Add Ability</h2>
+    <div class="field" style="margin-bottom:0.75rem">
+      <input id="ability-picker-search" type="text" placeholder="Search by name or ID…">
+    </div>
+    <div id="ability-picker-list" style="border:1px solid var(--border);border-radius:var(--radius);max-height:360px;overflow-y:auto;margin-bottom:1rem"></div>
+    <div class="modal-footer" style="margin-top:0">
+      <button id="ability-picker-cancel" class="btn-ghost">Cancel</button>
     </div>
   </div>
 </div>
@@ -541,13 +576,23 @@
         <td><span class="badge ${row.active ? 'badge-active' : 'badge-inactive'}">${row.active ? 'Active' : 'Inactive'}</span></td>
         <td style="color:var(--muted);font-size:0.8rem">${fmtDate(row.updatedAt)}</td>
         <td><div class="row-actions">
-          <button class="btn-ghost btn-sm" onclick="openEdit(${JSON.stringify(esc(row.id))})">Edit</button>
-          <button class="btn-ghost btn-sm" onclick="toggleActive(${JSON.stringify(esc(row.id))}, ${row.active})">${row.active ? 'Deactivate' : 'Activate'}</button>
-          <button class="btn-danger btn-sm" onclick="deleteRow(${JSON.stringify(esc(row.id))}, ${JSON.stringify(esc(row.name))})">Delete</button>
+          <button class="btn-ghost btn-sm" data-action="edit-row" data-id="${esc(row.id)}">Edit</button>
+          <button class="btn-ghost btn-sm" data-action="toggle-active" data-id="${esc(row.id)}" data-active="${row.active}">
+            ${row.active ? 'Deactivate' : 'Activate'}</button>
+          <button class="btn-danger btn-sm" data-action="delete-row" data-id="${esc(row.id)}" data-name="${esc(row.name)}">Delete</button>
         </div></td>`
       tbody.appendChild(tr)
     }
   }
+
+  tbody.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]')
+    if (!btn) return
+    const { action, id, name, active } = btn.dataset
+    if (action === 'edit-row')      openEdit(id)
+    else if (action === 'toggle-active') toggleActive(id, active === 'true')
+    else if (action === 'delete-row')    deleteRow(id, name)
+  })
 
   newBtn.addEventListener('click', openCreate)
 
@@ -555,6 +600,7 @@
     const { singular, defaultData } = ENTITIES[currentKey]
     editingId = null
     editingAssets = {}
+    editingAbilities = []
     modalTitle.textContent = `New ${singular}`
     fId.value = ''; fId.disabled = false
     fName.value = ''
@@ -562,6 +608,7 @@
     fActive.checked = true
     hideAlert(modalAlert)
     renderAssetFields()
+    renderAbilitiesSection()
     overlay.hidden = false; fId.focus()
   }
 
@@ -573,11 +620,21 @@
       const record = await res.json()
       editingId = id
       editingAssets = {}
+      editingAbilities = []
 
       // extract asset ids from data into editingAssets
       const assetFields = ENTITIES[currentKey].assetFields
       for (const f of assetFields) {
         editingAssets[f.key] = record.data?.[f.key] ?? null
+      }
+
+      // extract abilities for classes
+      if (currentKey === 'classes') {
+        await loadAbilityOptions()
+        editingAbilities = (record.data?.abilities ?? []).map(a => ({
+          abilityId: a.abilityId,
+          unlockLevel: a.unlockLevel ?? 1,
+        }))
       }
 
       modalTitle.textContent = `Edit — ${record.name}`
@@ -587,6 +644,7 @@
       fActive.checked = record.active
       hideAlert(modalAlert)
       renderAssetFields()
+      renderAbilitiesSection()
       overlay.hidden = false; fName.focus()
     } catch (e) { showAlert(cmsAlert, e.message, 'error') }
   }
@@ -621,6 +679,110 @@
     renderAssetFields()
   }
 
+  // ── Ability assignment (classes only) ──────────────────
+  let editingAbilities = []        // [{ abilityId, unlockLevel }]
+  let abilityOptionsCache = null   // [{ id, name }] once loaded
+  const abilityNameMap   = {}      // id → name
+
+  const fAbilitiesSection   = document.getElementById('f-abilities-section')
+  const abilityRowsEl       = document.getElementById('ability-rows')
+  const abilityPickerOverlay = document.getElementById('ability-picker-overlay')
+  const abilityPickerSearch  = document.getElementById('ability-picker-search')
+  const abilityPickerList    = document.getElementById('ability-picker-list')
+
+  async function loadAbilityOptions() {
+    if (abilityOptionsCache) return abilityOptionsCache
+    try {
+      const res = await fetch(`${API}/admin/data/abilities`, { credentials: 'include' })
+      if (!res.ok) return []
+      const list = await res.json()
+      list.forEach(a => { abilityNameMap[a.id] = a.name })
+      abilityOptionsCache = list
+      return list
+    } catch { return [] }
+  }
+
+  function renderAbilitiesSection() {
+    fAbilitiesSection.hidden = currentKey !== 'classes'
+    if (currentKey !== 'classes') return
+
+    abilityRowsEl.innerHTML = ''
+    if (!editingAbilities.length) {
+      abilityRowsEl.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;padding:0.5rem 0.6rem">No abilities assigned.</p>'
+      return
+    }
+    for (const entry of editingAbilities) {
+      const row = document.createElement('div')
+      row.className = 'ability-row'
+      row.innerHTML = `
+        <span class="ability-row-name">
+          ${esc(abilityNameMap[entry.abilityId] ?? entry.abilityId)}
+          <span class="ability-row-id">${esc(entry.abilityId)}</span>
+        </span>
+        <label style="font-size:0.8rem;color:var(--muted);white-space:nowrap">Unlock Lvl</label>
+        <input class="ability-lvl" type="number" min="1" max="99" value="${entry.unlockLevel}" data-id="${esc(entry.abilityId)}">
+        <button class="btn-danger btn-sm" data-action="remove-ability" data-id="${esc(entry.abilityId)}">Remove</button>`
+      abilityRowsEl.appendChild(row)
+    }
+  }
+
+  abilityRowsEl.addEventListener('change', e => {
+    const input = e.target.closest('.ability-lvl')
+    if (!input) return
+    const entry = editingAbilities.find(a => a.abilityId === input.dataset.id)
+    if (entry) entry.unlockLevel = Math.min(99, Math.max(1, parseInt(input.value) || 1))
+  })
+
+  abilityRowsEl.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="remove-ability"]')
+    if (!btn) return
+    editingAbilities = editingAbilities.filter(a => a.abilityId !== btn.dataset.id)
+    renderAbilitiesSection()
+  })
+
+  document.getElementById('add-ability-btn').addEventListener('click', async () => {
+    abilityPickerSearch.value = ''
+    await loadAbilityOptions()
+    renderAbilityPickerList()
+    abilityPickerOverlay.hidden = false
+    abilityPickerSearch.focus()
+  })
+
+  function renderAbilityPickerList() {
+    const q = abilityPickerSearch.value.toLowerCase()
+    const assigned = new Set(editingAbilities.map(a => a.abilityId))
+    const filtered = (abilityOptionsCache ?? []).filter(a =>
+      !q || a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q)
+    )
+    abilityPickerList.innerHTML = ''
+    if (!filtered.length) {
+      abilityPickerList.innerHTML = '<p class="empty">No abilities found.</p>'
+      return
+    }
+    for (const a of filtered) {
+      const already = assigned.has(a.id)
+      const item = document.createElement('div')
+      item.className = 'ability-picker-item'
+      if (already) item.setAttribute('aria-disabled', 'true')
+      item.innerHTML = `
+        <span style="flex:1">${esc(a.name)}</span>
+        <span style="font-size:0.75rem;color:var(--muted)">${esc(a.id)}</span>
+        ${already ? '<span style="font-size:0.75rem;color:var(--muted);margin-left:0.25rem">added</span>' : ''}`
+      if (!already) {
+        item.addEventListener('click', () => {
+          editingAbilities.push({ abilityId: a.id, unlockLevel: 1 })
+          abilityPickerOverlay.hidden = true
+          renderAbilitiesSection()
+        })
+      }
+      abilityPickerList.appendChild(item)
+    }
+  }
+
+  abilityPickerSearch.addEventListener('input', renderAbilityPickerList)
+  document.getElementById('ability-picker-cancel').addEventListener('click', () => { abilityPickerOverlay.hidden = true })
+  abilityPickerOverlay.addEventListener('click', e => { if (e.target === abilityPickerOverlay) abilityPickerOverlay.hidden = true })
+
   // ── Modal save ─────────────────────────────────────────
   document.getElementById('modal-cancel').addEventListener('click', () => { overlay.hidden = true })
   overlay.addEventListener('click', e => { if (e.target === overlay) overlay.hidden = true })
@@ -635,6 +797,11 @@
     const assetFields = ENTITIES[currentKey].assetFields
     for (const f of assetFields) {
       parsedData[f.key] = editingAssets[f.key] ?? null
+    }
+
+    // merge ability assignments for classes
+    if (currentKey === 'classes') {
+      parsedData.abilities = editingAbilities.map(({ abilityId, unlockLevel }) => ({ abilityId, unlockLevel }))
     }
 
     modalSave.disabled = true
