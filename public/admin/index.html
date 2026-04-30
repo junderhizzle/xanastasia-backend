@@ -266,6 +266,17 @@
 
     <!-- Enemy editor section -->
     <div id="f-enemy-section" hidden>
+      <div class="field">
+        <label>Behavior Role</label>
+        <select id="f-enemy-role">
+          <option value="striker">Striker</option>
+          <option value="support">Support</option>
+          <option value="assassin">Assassin</option>
+          <option value="disruptor">Disruptor</option>
+          <option value="nuker">Nuker</option>
+        </select>
+        <span id="f-enemy-role-hint" style="display:block;font-size:0.75rem;color:var(--muted);margin-top:0.3rem"></span>
+      </div>
       <div class="sub-section">
         <div class="sub-section-label">Abilities</div>
         <div id="f-enemy-ability-list"></div>
@@ -488,6 +499,7 @@
       defaultData: {
         imageId: null,
         level: 1,
+        behaviorRole: 'striker',
         statistics: { vitality: 10, brawn: 10, arcana: 10, piety: 10, cunning: 10, speed: 10 },
         resistances: { resist_sharp: 0, resist_blunt: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 },
         abilityIds: [], xpReward: 30,
@@ -731,8 +743,8 @@
       fData.value = JSON.stringify(buildClassDataJson(defaultData), null, 2)
     } else if (currentKey === 'enemies') {
       editingEnemyAbilityIds = [...(defaultData.abilityIds ?? [])]
-      renderEnemyAbilityList()
-      const { abilityIds: _a, imageId: _b, ...jsonPart } = defaultData
+      renderEnemySection(defaultData)
+      const { abilityIds: _a, imageId: _b, behaviorRole: _c, ...jsonPart } = defaultData
       fData.value = JSON.stringify(jsonPart, null, 2)
     } else {
       fData.value = JSON.stringify(defaultData, null, 2)
@@ -772,8 +784,8 @@
         fData.value = JSON.stringify(buildClassDataJson(record.data), null, 2)
       } else if (currentKey === 'enemies') {
         editingEnemyAbilityIds = [...(record.data?.abilityIds ?? [])]
-        renderEnemyAbilityList()
-        const { abilityIds: _a, imageId: _b, ...jsonPart } = record.data ?? {}
+        renderEnemySection(record.data ?? {})
+        const { abilityIds: _a, imageId: _b, behaviorRole: _c, ...jsonPart } = record.data ?? {}
         fData.value = JSON.stringify(jsonPart, null, 2)
       } else {
         fData.value = JSON.stringify(record.data, null, 2)
@@ -859,8 +871,9 @@
     } else if (currentKey === 'enemies') {
       try { parsedData = JSON.parse(fData.value) }
       catch { showAlert(modalAlert, 'Data field is not valid JSON', 'error'); return }
-      parsedData.abilityIds = [...editingEnemyAbilityIds]
-      parsedData.imageId    = editingAssets.imageId ?? null
+      parsedData.abilityIds    = [...editingEnemyAbilityIds]
+      parsedData.behaviorRole  = document.getElementById('f-enemy-role').value
+      parsedData.imageId       = editingAssets.imageId ?? null
     } else {
       try { parsedData = JSON.parse(fData.value) }
       catch { showAlert(modalAlert, 'Data field is not valid JSON', 'error'); return }
@@ -1269,6 +1282,14 @@
   }
 
   // ── Class editor ───────────────────────────────────────
+  const BEHAVIOR_ROLE_DESCRIPTIONS = {
+    support:   'Heals and buffs allies. Always heals any ally below 50% HP first.',
+    striker:   'Sharp and blunt damage focus. Heals self only when below 50% HP.',
+    assassin:  'Poison and sharp damage focus. Targets the weakest party member by HP.',
+    disruptor: 'Applies debuffs and TrialOfFate modifiers to party members.',
+    nuker:     'Ice and fire damage focus. Prefers highest AP-cost abilities first.',
+  }
+
   const STAT_KEYS    = ['vitality','brawn','arcana','piety','cunning','speed']
   const RESIST_KEYS  = ['resist_sharp','resist_blunt','resist_holy','resist_unholy','resist_poison','resist_fire','resist_ice']
   const DAMAGE_TYPES = ['sharp','blunt','holy','unholy','poison','fire','ice']
@@ -1387,7 +1408,17 @@
     editingAbilities[parseInt(e.target.dataset.idx)].unlockLevel = parseInt(e.target.value) || 1
   })
 
-  // ── Enemy ability list ─────────────────────────────────
+  // ── Enemy section ──────────────────────────────────────
+  function renderEnemySection(data) {
+    const role = data.behaviorRole ?? 'striker'
+    const roleSel  = document.getElementById('f-enemy-role')
+    const roleHint = document.getElementById('f-enemy-role-hint')
+    roleSel.value      = role
+    roleHint.textContent = BEHAVIOR_ROLE_DESCRIPTIONS[role] ?? ''
+    editingEnemyAbilityIds = [...(data.abilityIds ?? [])]
+    renderEnemyAbilityList()
+  }
+
   function renderEnemyAbilityList() {
     const list = document.getElementById('f-enemy-ability-list')
     list.innerHTML = ''
@@ -1400,6 +1431,10 @@
       list.appendChild(row)
     }
   }
+
+  document.getElementById('f-enemy-role').addEventListener('change', e => {
+    document.getElementById('f-enemy-role-hint').textContent = BEHAVIOR_ROLE_DESCRIPTIONS[e.target.value] ?? ''
+  })
 
   document.getElementById('f-enemy-add-ability').addEventListener('click', () => {
     openAbilityPicker(abilityId => {
