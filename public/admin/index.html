@@ -258,9 +258,17 @@
     <!-- Class-specific fields (classes only) -->
     <div id="f-class-section" hidden>
       <div class="field">
-        <label for="f-parent-class">Parent Class <small style="color:var(--muted)">(leave empty for Tier 1 base classes)</small></label>
+        <label for="f-tier">Tier</label>
+        <select id="f-tier">
+          <option value="1">Tier 1 — Base class (levels 1–33)</option>
+          <option value="2">Tier 2 — First promotion (levels 34–66)</option>
+          <option value="3">Tier 3 — Second promotion (levels 67–99)</option>
+        </select>
+      </div>
+      <div id="f-parent-class-field" class="field" hidden>
+        <label for="f-parent-class">Parent Class</label>
         <select id="f-parent-class">
-          <option value="">None — Base class (Tier 1)</option>
+          <option value="">— select parent —</option>
         </select>
       </div>
     </div>
@@ -620,7 +628,7 @@
     fActive.checked = true
     hideAlert(modalAlert)
     renderAssetFields()
-    renderParentClassField(null)
+    renderClassSection(1, null)
     renderAbilitiesSection()
     overlay.hidden = false; fId.focus()
   }
@@ -657,7 +665,7 @@
       fActive.checked = record.active
       hideAlert(modalAlert)
       renderAssetFields()
-      renderParentClassField(record.data?.parentClassId ?? null)
+      renderClassSection(record.data?.tier ?? 1, record.data?.parentClassId ?? null)
       renderAbilitiesSection()
       overlay.hidden = false; fName.focus()
     } catch (e) { showAlert(cmsAlert, e.message, 'error') }
@@ -797,10 +805,15 @@
   document.getElementById('ability-picker-cancel').addEventListener('click', () => { abilityPickerOverlay.hidden = true })
   abilityPickerOverlay.addEventListener('click', e => { if (e.target === abilityPickerOverlay) abilityPickerOverlay.hidden = true })
 
-  // ── Parent class selector (classes only) ───────────────
-  let classOptionsCache  = null
-  const fClassSection    = document.getElementById('f-class-section')
-  const fParentClass     = document.getElementById('f-parent-class')
+  // ── Tier + parent class selectors (classes only) ──────
+  let classOptionsCache      = null
+  const fClassSection        = document.getElementById('f-class-section')
+  const fTier                = document.getElementById('f-tier')
+  const fParentClassField    = document.getElementById('f-parent-class-field')
+  const fParentClass         = document.getElementById('f-parent-class')
+
+  const TIER1_STAT_DEFAULTS = { vitality: 0, brawn: 0, arcana: 0, piety: 0, cunning: 0, speed: 0 }
+  const TIER1_RESIST_DEFAULTS = { resist_sharp: 0, resist_blunt: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 }
 
   async function loadClassOptions() {
     if (classOptionsCache) return classOptionsCache
@@ -812,16 +825,17 @@
     } catch { return [] }
   }
 
-  async function renderParentClassField(currentParentId) {
+  async function renderClassSection(currentTier, currentParentId) {
     fClassSection.hidden = currentKey !== 'classes'
     if (currentKey !== 'classes') return
 
-    const list = await loadClassOptions()
+    fTier.value = String(currentTier ?? 1)
+    applyTierVisibility()
 
-    // rebuild options, excluding the class being edited
-    fParentClass.innerHTML = '<option value="">None — Base class (Tier 1)</option>'
+    const list = await loadClassOptions()
+    fParentClass.innerHTML = '<option value="">— select parent —</option>'
     for (const c of list) {
-      if (c.id === editingId) continue   // can't be its own parent
+      if (c.id === editingId) continue
       const opt = document.createElement('option')
       opt.value = c.id
       opt.textContent = `${c.name} (${c.id})`
@@ -829,6 +843,37 @@
     }
     fParentClass.value = currentParentId ?? ''
   }
+
+  function applyTierVisibility() {
+    const tier = parseInt(fTier.value)
+    fParentClassField.hidden = tier === 1
+  }
+
+  function swapTierFields(newTier) {
+    let data
+    try { data = JSON.parse(fData.value) } catch { return }
+
+    if (newTier === 1) {
+      // moving to Tier 1 — replace promotion fields with base fields
+      delete data.promotionStats
+      delete data.promotionResistances
+      if (!data.baseStatistics)  data.baseStatistics  = { ...TIER1_STAT_DEFAULTS }
+      if (!data.baseResistances) data.baseResistances = { ...TIER1_RESIST_DEFAULTS }
+      fParentClass.value = ''
+    } else {
+      // moving to Tier 2/3 — replace base fields with promotion fields
+      delete data.baseStatistics
+      delete data.baseResistances
+      if (!data.promotionStats)       data.promotionStats       = {}
+      if (!data.promotionResistances) data.promotionResistances = {}
+    }
+    fData.value = JSON.stringify(data, null, 2)
+  }
+
+  fTier.addEventListener('change', () => {
+    applyTierVisibility()
+    swapTierFields(parseInt(fTier.value))
+  })
 
   // ── Modal save ─────────────────────────────────────────
   document.getElementById('modal-cancel').addEventListener('click', () => { overlay.hidden = true })
@@ -848,8 +893,10 @@
 
     // merge class-specific fields
     if (currentKey === 'classes') {
-      parsedData.parentClassId = fParentClass.value || null
-      parsedData.abilities = editingAbilities.map(({ abilityId, unlockLevel }) => ({ abilityId, unlockLevel }))
+      const tier = parseInt(fTier.value)
+      parsedData.tier         = tier
+      parsedData.parentClassId = tier === 1 ? null : (fParentClass.value || null)
+      parsedData.abilities    = editingAbilities.map(({ abilityId, unlockLevel }) => ({ abilityId, unlockLevel }))
     }
 
     modalSave.disabled = true
