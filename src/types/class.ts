@@ -14,6 +14,7 @@ export interface ClassAbility {
 export interface ClassDef {
   spriteId: string | null
   portraitId: string | null
+  primaryStat: StatKey
   baseStatistics: Statistics
   baseResistances: Resistances
   /** Flat stat bonuses applied each level-up */
