@@ -85,18 +85,6 @@
     .tag-input-row { display: flex; gap: 0.5rem; }
     .tag-list { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.5rem; min-height: 1.5rem; }
 
-    /* ── Ability assignment ─────────────────────────────── */
-    .ability-rows { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-    .ability-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
-    .ability-row:last-child { border-bottom: none; }
-    .ability-row-name { flex: 1; min-width: 0; }
-    .ability-row-id { display: block; font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ability-lvl { width: 56px; padding: 0.25rem 0.4rem; font-size: 0.85rem; }
-    .ability-picker-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.75rem; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 0.875rem; transition: background 0.1s; }
-    .ability-picker-item:last-child { border-bottom: none; }
-    .ability-picker-item:hover:not([aria-disabled]) { background: var(--bg); }
-    .ability-picker-item[aria-disabled] { opacity: 0.4; cursor: default; }
-
     /* ── Upload drop zone ───────────────────────────── */
     .dropzone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 2rem; text-align: center; color: var(--muted); cursor: pointer; transition: border-color 0.15s, color 0.15s; margin-bottom: 1rem; }
     .dropzone:hover, .dropzone.drag-over { border-color: var(--accent); color: var(--accent); }
@@ -151,6 +139,24 @@
     .alert-ok    { background: #1a2e22; border: 1px solid #2a5a3c; color: #80e0a8; }
     .empty { color: var(--muted); padding: 2rem; text-align: center; }
     [hidden] { display: none !important; }
+
+    /* ── Select ─────────────────────────────────────────── */
+    select { width:100%; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); color:var(--text); font:inherit; font-size:0.9rem; padding:0.5rem 0.65rem; transition:border-color 0.15s; }
+    select:focus { outline:none; border-color:var(--accent); }
+
+    /* ── Class / Ability editor ──────────────────────────── */
+    .section-chips { display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.5rem; }
+    .sub-section { border:1px solid var(--border); border-radius:var(--radius); padding:0.75rem; margin-bottom:1rem; }
+    .sub-section-label { font-size:0.75rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.6rem; }
+    .effect-row { display:flex; align-items:flex-start; gap:0.5rem; padding:0.5rem; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:0.4rem; }
+    .effect-fields { flex:1; display:grid; gap:0.5rem; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); }
+    .effect-fields .field { margin-bottom:0; }
+    .modifier-row { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem; }
+    .ability-assign-row { display:flex; align-items:center; gap:0.5rem; padding:0.4rem 0.5rem; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:0.35rem; }
+    .ability-assign-name { flex:1; font-size:0.875rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ability-assign-level { width:70px !important; }
+    .ability-pick-row { padding:0.5rem 0.75rem; cursor:pointer; border-bottom:1px solid var(--border); font-size:0.875rem; }
+    .ability-pick-row:hover { background:var(--surface); }
   </style>
 </head>
 <body>
@@ -255,36 +261,109 @@
     <!-- Asset assignment rows (shown per entity type) -->
     <div id="f-assets-section"></div>
 
-    <!-- Class-specific fields (classes only) -->
+    <!-- Class editor section -->
     <div id="f-class-section" hidden>
-      <div class="field">
-        <label for="f-tier">Tier</label>
-        <select id="f-tier">
-          <option value="1">Tier 1 — Base class (levels 1–33)</option>
-          <option value="2">Tier 2 — First promotion (levels 34–66)</option>
-          <option value="3">Tier 3 — Second promotion (levels 67–99)</option>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+        <div class="field">
+          <label>Tier</label>
+          <select id="f-cls-tier">
+            <option value="1">1 — Base (lvl 1–33)</option>
+            <option value="2">2 — Promoted (lvl 34–66)</option>
+            <option value="3">3 — Advanced (lvl 67–99)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Primary Stat</label>
+          <select id="f-cls-primary">
+            <option value="vitality">Vitality</option>
+            <option value="brawn">Brawn</option>
+            <option value="arcana">Arcana</option>
+            <option value="piety">Piety</option>
+            <option value="cunning">Cunning</option>
+            <option value="speed">Speed</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="f-cls-parent-row" hidden>
+        <label>Parent Class</label>
+        <select id="f-cls-parent">
+          <option value="">— select parent class —</option>
         </select>
       </div>
-      <div id="f-parent-class-field" class="field" hidden>
-        <label for="f-parent-class">Parent Class</label>
-        <select id="f-parent-class">
-          <option value="">— select parent —</option>
-        </select>
+      <div class="sub-section">
+        <div class="sub-section-label">Abilities</div>
+        <div id="f-class-ability-list"></div>
+        <button class="btn-ghost btn-sm" id="f-class-add-ability">+ Assign Ability</button>
       </div>
     </div>
 
-    <!-- Ability assignment (classes only) -->
-    <div id="f-abilities-section" hidden>
+    <!-- Ability editor section -->
+    <div id="f-ability-section" hidden>
       <div class="field">
-        <label>Abilities</label>
-        <div id="ability-rows" class="ability-rows"></div>
-        <button id="add-ability-btn" class="btn-ghost btn-sm" style="margin-top:0.5rem">+ Add Ability</button>
+        <label>Type</label>
+        <div class="section-chips" id="f-ab-type-chips">
+          <button class="chip active" data-abtype="active">Active</button>
+          <button class="chip" data-abtype="passive">Passive</button>
+        </div>
+      </div>
+      <!-- Active fields -->
+      <div id="f-ab-active-wrap">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem">
+          <div class="field">
+            <label>AP Cost</label>
+            <input id="f-ab-ap" type="text" placeholder="3">
+          </div>
+          <div class="field">
+            <label>Target</label>
+            <select id="f-ab-target">
+              <option value="single_enemy">Single Enemy</option>
+              <option value="all_enemies">All Enemies</option>
+              <option value="single_ally">Single Ally</option>
+              <option value="all_allies">All Allies</option>
+              <option value="self">Self</option>
+              <option value="all">All</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Rhythm Nodes</label>
+            <select id="f-ab-nodes">
+              <option value="1">1</option><option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Rhythm Speed</label>
+            <select id="f-ab-speed">
+              <option value="slow">Slow</option>
+              <option value="medium">Medium</option>
+              <option value="fast">Fast</option>
+            </select>
+          </div>
+        </div>
+        <div class="sub-section">
+          <div class="sub-section-label">Effects</div>
+          <div id="f-ab-effects-list"></div>
+          <button class="btn-ghost btn-sm" id="f-ab-add-effect">+ Add Effect</button>
+        </div>
+      </div>
+      <!-- Passive fields -->
+      <div id="f-ab-passive-wrap" hidden>
+        <div class="sub-section">
+          <div class="sub-section-label">Modifiers</div>
+          <div id="f-ab-modifiers-list"></div>
+          <button class="btn-ghost btn-sm" id="f-ab-add-modifier">+ Add Modifier</button>
+        </div>
+        <div class="field">
+          <label>Reactives <small style="color:var(--muted)">(JSON array)</small></label>
+          <textarea id="f-ab-reactives" rows="4">[]</textarea>
+        </div>
       </div>
     </div>
 
-    <div class="field">
+    <div class="field" id="f-data-field">
       <label for="f-data">Data <small style="color:var(--muted)">(JSON)</small></label>
-      <textarea id="f-data" rows="8"></textarea>
+      <textarea id="f-data" rows="12"></textarea>
     </div>
     <div class="field">
       <label class="checkbox-row"><input id="f-active" type="checkbox" checked> Active</label>
@@ -332,20 +411,6 @@
   </div>
 </div>
 
-<!-- ── Ability picker modal ────────────────────────────── -->
-<div id="ability-picker-overlay" class="overlay" hidden>
-  <div class="modal">
-    <h2>Add Ability</h2>
-    <div class="field" style="margin-bottom:0.75rem">
-      <input id="ability-picker-search" type="text" placeholder="Search by name or ID…">
-    </div>
-    <div id="ability-picker-list" style="border:1px solid var(--border);border-radius:var(--radius);max-height:360px;overflow-y:auto;margin-bottom:1rem"></div>
-    <div class="modal-footer" style="margin-top:0">
-      <button id="ability-picker-cancel" class="btn-ghost">Cancel</button>
-    </div>
-  </div>
-</div>
-
 <!-- ── Edit asset modal ────────────────────────────────── -->
 <div id="edit-asset-overlay" class="overlay" hidden>
   <div class="modal">
@@ -388,6 +453,18 @@
   </div>
 </div>
 
+<!-- ── Ability picker modal ─────────────────────────────── -->
+<div id="ability-picker-overlay" class="overlay" hidden>
+  <div class="modal">
+    <h2>Select Ability</h2>
+    <input type="text" id="ability-picker-search" placeholder="Search abilities…" style="width:100%;margin-bottom:0.75rem">
+    <div id="ability-picker-list" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);"></div>
+    <div class="modal-footer">
+      <button id="ability-picker-cancel" class="btn-ghost">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const API = ''
 
@@ -407,7 +484,7 @@
     abilities: {
       label: 'Abilities', singular: 'Ability',
       assetFields: [],
-      defaultData: { type: 'active', apCost: 3, target: 'single_enemy', effects: [{ kind: 'damage', formula: 'brawn * 2', damageType: 'blunt' }] },
+      defaultData: { type: 'active', apCost: 3, target: 'single_enemy', rhythmNodes: 3, rhythmSpeed: 'medium', effects: [{ kind: 'damage', formula: 'brawn * 2', damageType: 'blunt' }] },
     },
     items: {
       label: 'Items', singular: 'Item',
@@ -423,9 +500,7 @@
         { key: 'spriteId',   label: 'Sprite (combat)',    type: 'class_sprite' },
         { key: 'portraitId', label: 'Portrait (party screen)', type: 'class_portrait' },
       ],
-      // Tier 1 template. For Tier 2/3 replace baseStatistics/baseResistances
-      // with promotionStats/promotionResistances (both Partial — only changed stats needed).
-      defaultData: { tier: 1, parentClassId: null, primaryStat: 'brawn', spriteId: null, portraitId: null, baseStatistics: { vitality: 10, brawn: 10, arcana: 10, piety: 10, cunning: 10, speed: 10 }, baseResistances: { resist_sharp: 0, resist_blunt: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 }, statGrowth: {}, abilities: [] },
+      defaultData: { tier: 1, primaryStat: 'brawn', parentClassId: null, spriteId: null, portraitId: null, statGrowth: {}, abilities: [], baseStatistics: { vitality: 10, brawn: 10, arcana: 10, piety: 10, cunning: 10, speed: 10 }, baseResistances: { resist_sharp: 0, resist_blunt: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 } },
     },
     gems: {
       label: 'Gems', singular: 'Gem',
@@ -435,15 +510,23 @@
   }
 
   // ── State ──────────────────────────────────────────────
-  let currentSection  = 'entity'
-  let currentKey      = 'enemies'
-  let rows            = []
-  let editingId       = null
-  let editingAssets   = {}   // { iconId: assetId|null, imageId: assetId|null, … }
-  let assetCache      = {}   // id → asset row
-  let assetTypeFilter = ''
-  let assetSearchVal  = ''
-  let assetTagFilters = []
+  let currentSection   = 'entity'
+  let currentKey       = 'enemies'
+  let rows             = []
+  let editingId        = null
+  let editingAssets    = {}   // { iconId: assetId|null, imageId: assetId|null, … }
+  let editingAbilityType = 'active'
+  let editingEffects   = []
+  let editingModifiers = []
+  let editingAbilities = []   // [{ abilityId, unlockLevel }] for class editor
+  let assetCache       = {}   // id → asset row
+  let assetTypeFilter  = ''
+  let assetSearchVal   = ''
+  let assetTagFilters  = []
+
+  // ability picker state
+  let abilityPickerCallback = null
+  let allAbilitiesCache     = []
 
   // picker state
   let pickerResolve   = null
@@ -596,40 +679,44 @@
         <td><span class="badge ${row.active ? 'badge-active' : 'badge-inactive'}">${row.active ? 'Active' : 'Inactive'}</span></td>
         <td style="color:var(--muted);font-size:0.8rem">${fmtDate(row.updatedAt)}</td>
         <td><div class="row-actions">
-          <button class="btn-ghost btn-sm" data-action="edit-row" data-id="${esc(row.id)}">Edit</button>
-          <button class="btn-ghost btn-sm" data-action="toggle-active" data-id="${esc(row.id)}" data-active="${row.active}">
-            ${row.active ? 'Deactivate' : 'Activate'}</button>
-          <button class="btn-danger btn-sm" data-action="delete-row" data-id="${esc(row.id)}" data-name="${esc(row.name)}">Delete</button>
+          <button class="btn-ghost btn-sm" data-action="edit" data-id="${esc(row.id)}">Edit</button>
+          <button class="btn-ghost btn-sm" data-action="toggle" data-id="${esc(row.id)}" data-active="${row.active}">${row.active ? 'Deactivate' : 'Activate'}</button>
+          <button class="btn-danger btn-sm" data-action="delete" data-id="${esc(row.id)}" data-name="${esc(row.name)}">Delete</button>
         </div></td>`
       tbody.appendChild(tr)
     }
   }
 
-  tbody.addEventListener('click', e => {
-    const btn = e.target.closest('[data-action]')
-    if (!btn) return
-    const { action, id, name, active } = btn.dataset
-    if (action === 'edit-row')      openEdit(id)
-    else if (action === 'toggle-active') toggleActive(id, active === 'true')
-    else if (action === 'delete-row')    deleteRow(id, name)
-  })
-
   newBtn.addEventListener('click', openCreate)
 
-  function openCreate() {
+  function showHideModalSections() {
+    document.getElementById('f-class-section').hidden   = currentKey !== 'classes'
+    document.getElementById('f-ability-section').hidden = currentKey !== 'abilities'
+    document.getElementById('f-data-field').hidden      = currentKey === 'abilities'
+  }
+
+  async function openCreate() {
     const { singular, defaultData } = ENTITIES[currentKey]
     editingId = null
     editingAssets = {}
+    editingEffects = []
+    editingModifiers = []
     editingAbilities = []
     modalTitle.textContent = `New ${singular}`
     fId.value = ''; fId.disabled = false
     fName.value = ''
-    fData.value = JSON.stringify(defaultData, null, 2)
     fActive.checked = true
     hideAlert(modalAlert)
+    showHideModalSections()
     renderAssetFields()
-    renderClassSection(1, null)
-    renderAbilitiesSection()
+    if (currentKey === 'abilities') {
+      renderAbilitySection(defaultData)
+    } else if (currentKey === 'classes') {
+      await renderClassSection(defaultData)
+      fData.value = JSON.stringify(buildClassDataJson(defaultData), null, 2)
+    } else {
+      fData.value = JSON.stringify(defaultData, null, 2)
+    }
     overlay.hidden = false; fId.focus()
   }
 
@@ -641,49 +728,39 @@
       const record = await res.json()
       editingId = id
       editingAssets = {}
+      editingEffects = []
+      editingModifiers = []
       editingAbilities = []
 
-      // extract asset ids from data into editingAssets
       const assetFields = ENTITIES[currentKey].assetFields
       for (const f of assetFields) {
         editingAssets[f.key] = record.data?.[f.key] ?? null
       }
 
-      // extract abilities for classes
-      if (currentKey === 'classes') {
-        await loadAbilityOptions()
-        editingAbilities = (record.data?.abilities ?? []).map(a => ({
-          abilityId: a.abilityId,
-          unlockLevel: a.unlockLevel ?? 1,
-        }))
-      }
-
       modalTitle.textContent = `Edit — ${record.name}`
       fId.value = record.id; fId.disabled = true
       fName.value = record.name
-      fData.value = JSON.stringify(record.data, null, 2)
       fActive.checked = record.active
-      const assetIds = ENTITIES[currentKey].assetFields.map(f => editingAssets[f.key]).filter(Boolean)
-      await ensureAssetsInCache(assetIds)
       hideAlert(modalAlert)
+      showHideModalSections()
+
+      if (currentKey === 'abilities') {
+        renderAbilitySection(record.data)
+      } else if (currentKey === 'classes') {
+        await renderClassSection(record.data)
+        fData.value = JSON.stringify(buildClassDataJson(record.data), null, 2)
+      } else {
+        fData.value = JSON.stringify(record.data, null, 2)
+      }
+
+      const assetIds = assetFields.map(f => editingAssets[f.key]).filter(Boolean)
+      if (assetIds.length) await ensureAssetsInCache(assetIds)
       renderAssetFields()
-      renderClassSection(record.data?.tier ?? 1, record.data?.parentClassId ?? null)
-      renderAbilitiesSection()
       overlay.hidden = false; fName.focus()
     } catch (e) { showAlert(cmsAlert, e.message, 'error') }
   }
 
   // ── Asset fields in entity modal ───────────────────────
-  async function ensureAssetsInCache(ids) {
-    const missing = ids.filter(id => id && !assetCache[id])
-    await Promise.all(missing.map(async id => {
-      try {
-        const res = await fetch(`${API}/admin/assets/${encodeURIComponent(id)}`, { credentials: 'include' })
-        if (res.ok) { const a = await res.json(); assetCache[a.id] = a }
-      } catch {}
-    }))
-  }
-
   function renderAssetFields() {
     const fields = ENTITIES[currentKey].assetFields
     fAssetsSection.innerHTML = ''
@@ -713,180 +790,6 @@
     renderAssetFields()
   }
 
-  // ── Ability assignment (classes only) ──────────────────
-  let editingAbilities = []        // [{ abilityId, unlockLevel }]
-  let abilityOptionsCache = null   // [{ id, name }] once loaded
-  const abilityNameMap   = {}      // id → name
-
-  const fAbilitiesSection   = document.getElementById('f-abilities-section')
-  const abilityRowsEl       = document.getElementById('ability-rows')
-  const abilityPickerOverlay = document.getElementById('ability-picker-overlay')
-  const abilityPickerSearch  = document.getElementById('ability-picker-search')
-  const abilityPickerList    = document.getElementById('ability-picker-list')
-
-  async function loadAbilityOptions() {
-    if (abilityOptionsCache) return abilityOptionsCache
-    try {
-      const res = await fetch(`${API}/admin/data/abilities`, { credentials: 'include' })
-      if (!res.ok) return []
-      const list = await res.json()
-      list.forEach(a => { abilityNameMap[a.id] = a.name })
-      abilityOptionsCache = list
-      return list
-    } catch { return [] }
-  }
-
-  function renderAbilitiesSection() {
-    fAbilitiesSection.hidden = currentKey !== 'classes'
-    if (currentKey !== 'classes') return
-
-    abilityRowsEl.innerHTML = ''
-    if (!editingAbilities.length) {
-      abilityRowsEl.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;padding:0.5rem 0.6rem">No abilities assigned.</p>'
-      return
-    }
-    for (const entry of editingAbilities) {
-      const row = document.createElement('div')
-      row.className = 'ability-row'
-      row.innerHTML = `
-        <span class="ability-row-name">
-          ${esc(abilityNameMap[entry.abilityId] ?? entry.abilityId)}
-          <span class="ability-row-id">${esc(entry.abilityId)}</span>
-        </span>
-        <label style="font-size:0.8rem;color:var(--muted);white-space:nowrap">Unlock Lvl</label>
-        <input class="ability-lvl" type="number" min="1" max="99" value="${entry.unlockLevel}" data-id="${esc(entry.abilityId)}">
-        <button class="btn-danger btn-sm" data-action="remove-ability" data-id="${esc(entry.abilityId)}">Remove</button>`
-      abilityRowsEl.appendChild(row)
-    }
-  }
-
-  abilityRowsEl.addEventListener('change', e => {
-    const input = e.target.closest('.ability-lvl')
-    if (!input) return
-    const entry = editingAbilities.find(a => a.abilityId === input.dataset.id)
-    if (entry) entry.unlockLevel = Math.min(99, Math.max(1, parseInt(input.value) || 1))
-  })
-
-  abilityRowsEl.addEventListener('click', e => {
-    const btn = e.target.closest('[data-action="remove-ability"]')
-    if (!btn) return
-    editingAbilities = editingAbilities.filter(a => a.abilityId !== btn.dataset.id)
-    renderAbilitiesSection()
-  })
-
-  document.getElementById('add-ability-btn').addEventListener('click', async () => {
-    abilityPickerSearch.value = ''
-    await loadAbilityOptions()
-    renderAbilityPickerList()
-    abilityPickerOverlay.hidden = false
-    abilityPickerSearch.focus()
-  })
-
-  function renderAbilityPickerList() {
-    const q = abilityPickerSearch.value.toLowerCase()
-    const assigned = new Set(editingAbilities.map(a => a.abilityId))
-    const filtered = (abilityOptionsCache ?? []).filter(a =>
-      !q || a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q)
-    )
-    abilityPickerList.innerHTML = ''
-    if (!filtered.length) {
-      abilityPickerList.innerHTML = '<p class="empty">No abilities found.</p>'
-      return
-    }
-    for (const a of filtered) {
-      const already = assigned.has(a.id)
-      const item = document.createElement('div')
-      item.className = 'ability-picker-item'
-      if (already) item.setAttribute('aria-disabled', 'true')
-      item.innerHTML = `
-        <span style="flex:1">${esc(a.name)}</span>
-        <span style="font-size:0.75rem;color:var(--muted)">${esc(a.id)}</span>
-        ${already ? '<span style="font-size:0.75rem;color:var(--muted);margin-left:0.25rem">added</span>' : ''}`
-      if (!already) {
-        item.addEventListener('click', () => {
-          editingAbilities.push({ abilityId: a.id, unlockLevel: 1 })
-          abilityPickerOverlay.hidden = true
-          renderAbilitiesSection()
-        })
-      }
-      abilityPickerList.appendChild(item)
-    }
-  }
-
-  abilityPickerSearch.addEventListener('input', renderAbilityPickerList)
-  document.getElementById('ability-picker-cancel').addEventListener('click', () => { abilityPickerOverlay.hidden = true })
-  abilityPickerOverlay.addEventListener('click', e => { if (e.target === abilityPickerOverlay) abilityPickerOverlay.hidden = true })
-
-  // ── Tier + parent class selectors (classes only) ──────
-  let classOptionsCache      = null
-  const fClassSection        = document.getElementById('f-class-section')
-  const fTier                = document.getElementById('f-tier')
-  const fParentClassField    = document.getElementById('f-parent-class-field')
-  const fParentClass         = document.getElementById('f-parent-class')
-
-  const TIER1_STAT_DEFAULTS = { vitality: 0, brawn: 0, arcana: 0, piety: 0, cunning: 0, speed: 0 }
-  const TIER1_RESIST_DEFAULTS = { resist_sharp: 0, resist_blunt: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 }
-
-  async function loadClassOptions() {
-    if (classOptionsCache) return classOptionsCache
-    try {
-      const res = await fetch(`${API}/admin/data/classes`, { credentials: 'include' })
-      if (!res.ok) return []
-      classOptionsCache = await res.json()
-      return classOptionsCache
-    } catch { return [] }
-  }
-
-  async function renderClassSection(currentTier, currentParentId) {
-    fClassSection.hidden = currentKey !== 'classes'
-    if (currentKey !== 'classes') return
-
-    fTier.value = String(currentTier ?? 1)
-    applyTierVisibility()
-
-    const list = await loadClassOptions()
-    fParentClass.innerHTML = '<option value="">— select parent —</option>'
-    for (const c of list) {
-      if (c.id === editingId) continue
-      const opt = document.createElement('option')
-      opt.value = c.id
-      opt.textContent = `${c.name} (${c.id})`
-      fParentClass.appendChild(opt)
-    }
-    fParentClass.value = currentParentId ?? ''
-  }
-
-  function applyTierVisibility() {
-    const tier = parseInt(fTier.value)
-    fParentClassField.hidden = tier === 1
-  }
-
-  function swapTierFields(newTier) {
-    let data
-    try { data = JSON.parse(fData.value) } catch { return }
-
-    if (newTier === 1) {
-      // moving to Tier 1 — replace promotion fields with base fields
-      delete data.promotionStats
-      delete data.promotionResistances
-      if (!data.baseStatistics)  data.baseStatistics  = { ...TIER1_STAT_DEFAULTS }
-      if (!data.baseResistances) data.baseResistances = { ...TIER1_RESIST_DEFAULTS }
-      fParentClass.value = ''
-    } else {
-      // moving to Tier 2/3 — replace base fields with promotion fields
-      delete data.baseStatistics
-      delete data.baseResistances
-      if (!data.promotionStats)       data.promotionStats       = {}
-      if (!data.promotionResistances) data.promotionResistances = {}
-    }
-    fData.value = JSON.stringify(data, null, 2)
-  }
-
-  fTier.addEventListener('change', () => {
-    applyTierVisibility()
-    swapTierFields(parseInt(fTier.value))
-  })
-
   // ── Modal save ─────────────────────────────────────────
   document.getElementById('modal-cancel').addEventListener('click', () => { overlay.hidden = true })
   overlay.addEventListener('click', e => { if (e.target === overlay) overlay.hidden = true })
@@ -894,21 +797,45 @@
   modalSave.addEventListener('click', async () => {
     hideAlert(modalAlert)
     let parsedData
-    try { parsedData = JSON.parse(fData.value) }
-    catch { showAlert(modalAlert, 'Data field is not valid JSON', 'error'); return }
 
-    // merge asset ids back into data
-    const assetFields = ENTITIES[currentKey].assetFields
-    for (const f of assetFields) {
-      parsedData[f.key] = editingAssets[f.key] ?? null
-    }
-
-    // merge class-specific fields
-    if (currentKey === 'classes') {
-      const tier = parseInt(fTier.value)
-      parsedData.tier         = tier
-      parsedData.parentClassId = tier === 1 ? null : (fParentClass.value || null)
-      parsedData.abilities    = editingAbilities.map(({ abilityId, unlockLevel }) => ({ abilityId, unlockLevel }))
+    if (currentKey === 'abilities') {
+      if (editingAbilityType === 'active') {
+        parsedData = {
+          type: 'active',
+          apCost: parseInt(document.getElementById('f-ab-ap').value) || 0,
+          target: document.getElementById('f-ab-target').value,
+          rhythmNodes: parseInt(document.getElementById('f-ab-nodes').value),
+          rhythmSpeed: document.getElementById('f-ab-speed').value,
+          effects: editingEffects.map(ef => {
+            const e = { ...ef }
+            if (e.kind === 'apply_affect') {
+              e.duration = (e.duration === '' || e.duration === null || e.duration === 'null') ? null : (parseInt(e.duration) || null)
+            }
+            return e
+          }),
+        }
+      } else {
+        let reactives = []
+        try { reactives = JSON.parse(document.getElementById('f-ab-reactives').value) } catch { /* use empty */ }
+        parsedData = { type: 'passive', modifiers: [...editingModifiers], reactives }
+      }
+    } else if (currentKey === 'classes') {
+      try { parsedData = JSON.parse(fData.value) }
+      catch { showAlert(modalAlert, 'Data field is not valid JSON', 'error'); return }
+      const tier = parseInt(document.getElementById('f-cls-tier').value)
+      parsedData.tier          = tier
+      parsedData.primaryStat   = document.getElementById('f-cls-primary').value
+      parsedData.parentClassId = tier === 1 ? null : (document.getElementById('f-cls-parent').value || null)
+      parsedData.abilities     = [...editingAbilities]
+      for (const f of ENTITIES.classes.assetFields) {
+        parsedData[f.key] = editingAssets[f.key] ?? null
+      }
+    } else {
+      try { parsedData = JSON.parse(fData.value) }
+      catch { showAlert(modalAlert, 'Data field is not valid JSON', 'error'); return }
+      for (const f of ENTITIES[currentKey].assetFields) {
+        parsedData[f.key] = editingAssets[f.key] ?? null
+      }
     }
 
     modalSave.disabled = true
@@ -930,7 +857,6 @@
         if (!res.ok) { const err = await res.json().catch(() => ({})); showAlert(modalAlert, err.error ?? 'Update failed', 'error'); return }
       }
       overlay.hidden = true
-      if (currentKey === 'classes') classOptionsCache = null
       await loadRows()
       showAlert(cmsAlert, editingId ? `${singular} updated.` : `${singular} created.`, 'ok')
     } catch { showAlert(modalAlert, 'Network error', 'error') }
@@ -1234,8 +1160,9 @@
     const params = new URLSearchParams({ type: pickerType, limit: '200' })
     try {
       const res = await fetch(`${API}/admin/assets?${params}`, { credentials: 'include' })
-      pickerAllAssets = await res.json()
-      pickerAllAssets.forEach(a => { assetCache[a.id] = a })
+      const list = await res.json()
+      list.forEach(a => { assetCache[a.id] = a })
+      pickerAllAssets = list
       filterAndRenderPicker()
     } catch { pickerGrid.innerHTML = '<p class="empty">Failed to load</p>' }
   }
@@ -1245,8 +1172,7 @@
     const filtered = q
       ? pickerAllAssets.filter(a =>
           a.id.toLowerCase().includes(q) ||
-          (a.tags ?? []).some(t => t.toLowerCase().includes(q))
-        )
+          (a.tags ?? []).some(t => t.toLowerCase().includes(q)))
       : pickerAllAssets
     renderPickerGrid(filtered)
   }
@@ -1287,6 +1213,341 @@
     editingAssets[key] = pickerSelected
     pickerOverlay.hidden = true
     renderAssetFields()
+  })
+
+  // ── tbody event delegation ─────────────────────────────
+  tbody.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]')
+    if (!btn) return
+    const { action, id, name, active } = btn.dataset
+    if (action === 'edit')   openEdit(id)
+    else if (action === 'toggle') toggleActive(id, active === 'true')
+    else if (action === 'delete') deleteRow(id, name)
+  })
+
+  // ── Asset cache helpers ────────────────────────────────
+  async function ensureAssetsInCache(ids) {
+    const missing = ids.filter(id => id && !assetCache[id])
+    if (!missing.length) return
+    await Promise.all(missing.map(async id => {
+      try {
+        const res = await fetch(`${API}/admin/assets/${encodeURIComponent(id)}`, { credentials: 'include' })
+        if (res.ok) { const a = await res.json(); assetCache[a.id] = a }
+      } catch { /* ignore */ }
+    }))
+  }
+
+  // ── Class editor ───────────────────────────────────────
+  const STAT_KEYS    = ['vitality','brawn','arcana','piety','cunning','speed']
+  const RESIST_KEYS  = ['resist_sharp','resist_blunt','resist_holy','resist_unholy','resist_poison','resist_fire','resist_ice']
+  const DAMAGE_TYPES = ['sharp','blunt','holy','unholy','poison','fire','ice']
+  const EFFECT_KINDS = ['damage','heal','restore_ap','apply_affect','remove_affect']
+
+  function buildClassDataJson(data) {
+    const tier = data.tier ?? 1
+    if (tier === 1) {
+      return {
+        statGrowth: data.statGrowth ?? {},
+        baseStatistics:  data.baseStatistics  ?? { vitality:10, brawn:10, arcana:10, piety:10, cunning:10, speed:10 },
+        baseResistances: data.baseResistances ?? { resist_sharp:0, resist_blunt:0, resist_holy:0, resist_unholy:0, resist_poison:0, resist_fire:0, resist_ice:0 },
+      }
+    } else {
+      return {
+        statGrowth: data.statGrowth ?? {},
+        promotionStats:        data.promotionStats        ?? {},
+        promotionResistances:  data.promotionResistances  ?? {},
+      }
+    }
+  }
+
+  async function renderClassSection(data) {
+    const tier = data.tier ?? 1
+    document.getElementById('f-cls-tier').value    = String(tier)
+    document.getElementById('f-cls-primary').value = data.primaryStat ?? 'brawn'
+    editingAbilities = [...(data.abilities ?? [])]
+    applyClassTierVisibility(tier)
+    await loadClassParentOptions(data.parentClassId ?? null)
+    renderClassAbilityList()
+  }
+
+  function applyClassTierVisibility(tier) {
+    document.getElementById('f-cls-parent-row').hidden = tier === 1
+  }
+
+  async function loadClassParentOptions(currentParentId) {
+    const sel = document.getElementById('f-cls-parent')
+    sel.innerHTML = '<option value="">— select parent class —</option>'
+    try {
+      const res = await fetch(`${API}/admin/data/classes`, { credentials: 'include' })
+      if (!res.ok) return
+      const classes = await res.json()
+      for (const cls of classes) {
+        if (cls.id === editingId) continue
+        const opt = document.createElement('option')
+        opt.value = cls.id; opt.textContent = cls.name
+        if (cls.id === currentParentId) opt.selected = true
+        sel.appendChild(opt)
+      }
+    } catch { /* ignore */ }
+  }
+
+  function renderClassAbilityList() {
+    const list = document.getElementById('f-class-ability-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingAbilities.length; i++) {
+      const { abilityId, unlockLevel } = editingAbilities[i]
+      const row = document.createElement('div')
+      row.className = 'ability-assign-row'
+      row.innerHTML = `
+        <span class="ability-assign-name">${esc(abilityId)}</span>
+        <input class="ability-assign-level" type="text" value="${unlockLevel}" data-idx="${i}" placeholder="Level">
+        <button class="btn-danger btn-sm" data-action="remove-class-ability" data-idx="${i}" title="Remove">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  document.getElementById('f-cls-tier').addEventListener('change', e => {
+    const tier = parseInt(e.target.value)
+    applyClassTierVisibility(tier)
+    swapTierFields(tier)
+  })
+
+  function swapTierFields(tier) {
+    let current = {}
+    try { current = JSON.parse(fData.value) } catch { /* start fresh */ }
+    fData.value = JSON.stringify(buildClassDataJson({ ...current, tier }), null, 2)
+  }
+
+  document.getElementById('f-class-add-ability').addEventListener('click', () => {
+    openAbilityPicker(abilityId => {
+      if (!abilityId) return
+      if (editingAbilities.find(a => a.abilityId === abilityId)) return
+      editingAbilities.push({ abilityId, unlockLevel: 1 })
+      renderClassAbilityList()
+    })
+  })
+
+  document.getElementById('f-class-ability-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="remove-class-ability"]')
+    if (!btn) return
+    editingAbilities.splice(parseInt(btn.dataset.idx), 1)
+    renderClassAbilityList()
+  })
+
+  document.getElementById('f-class-ability-list').addEventListener('input', e => {
+    if (!e.target.dataset.idx) return
+    editingAbilities[parseInt(e.target.dataset.idx)].unlockLevel = parseInt(e.target.value) || 1
+  })
+
+  // ── Ability editor ─────────────────────────────────────
+  function renderAbilitySection(data) {
+    editingAbilityType = data?.type ?? 'active'
+    document.querySelectorAll('#f-ab-type-chips .chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.abtype === editingAbilityType)
+    })
+    document.getElementById('f-ab-active-wrap').hidden  = editingAbilityType !== 'active'
+    document.getElementById('f-ab-passive-wrap').hidden = editingAbilityType !== 'passive'
+
+    if (editingAbilityType === 'active') {
+      document.getElementById('f-ab-ap').value    = String(data?.apCost ?? 3)
+      document.getElementById('f-ab-target').value = data?.target ?? 'single_enemy'
+      document.getElementById('f-ab-nodes').value  = String(data?.rhythmNodes ?? 3)
+      document.getElementById('f-ab-speed').value  = data?.rhythmSpeed ?? 'medium'
+      editingEffects = [...(data?.effects ?? [])]
+      renderEffectRows()
+    } else {
+      editingModifiers = [...(data?.modifiers ?? [])]
+      renderModifierRows()
+      document.getElementById('f-ab-reactives').value = JSON.stringify(data?.reactives ?? [], null, 2)
+    }
+  }
+
+  function renderEffectRows() {
+    const list = document.getElementById('f-ab-effects-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingEffects.length; i++) {
+      const ef = editingEffects[i]
+      const kindOpts = EFFECT_KINDS.map(k =>
+        `<option value="${k}"${k === ef.kind ? ' selected' : ''}>${k.replace(/_/g,' ')}</option>`
+      ).join('')
+
+      let extra = ''
+      if (ef.kind === 'damage') {
+        const dmgOpts = DAMAGE_TYPES.map(d => `<option value="${d}"${d === ef.damageType ? ' selected' : ''}>${d}</option>`).join('')
+        extra = `<div class="field"><label>Formula</label><input type="text" value="${esc(ef.formula ?? '')}" data-ef-field="formula" data-idx="${i}"></div>
+                 <div class="field"><label>Damage Type</label><select data-ef-field="damageType" data-idx="${i}">${dmgOpts}</select></div>`
+      } else if (ef.kind === 'heal' || ef.kind === 'restore_ap') {
+        extra = `<div class="field"><label>Formula</label><input type="text" value="${esc(ef.formula ?? '')}" data-ef-field="formula" data-idx="${i}"></div>`
+      } else if (ef.kind === 'apply_affect') {
+        extra = `<div class="field"><label>Affect ID</label><input type="text" value="${esc(ef.affectId ?? '')}" data-ef-field="affectId" data-idx="${i}"></div>
+                 <div class="field"><label>Duration</label><input type="text" value="${ef.duration ?? ''}" data-ef-field="duration" data-idx="${i}" placeholder="null = permanent"></div>`
+      } else if (ef.kind === 'remove_affect') {
+        extra = `<div class="field"><label>Affect ID</label><input type="text" value="${esc(ef.affectId ?? '')}" data-ef-field="affectId" data-idx="${i}"></div>`
+      }
+
+      const row = document.createElement('div')
+      row.className = 'effect-row'
+      row.innerHTML = `
+        <div class="effect-fields">
+          <div class="field"><label>Kind</label><select data-ef-field="kind" data-idx="${i}">${kindOpts}</select></div>
+          ${extra}
+        </div>
+        <button class="btn-danger btn-sm" data-action="remove-effect" data-idx="${i}" style="margin-top:1.4rem;flex-shrink:0">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  function renderModifierRows() {
+    const list = document.getElementById('f-ab-modifiers-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingModifiers.length; i++) {
+      const mod = editingModifiers[i]
+      let modType = 'stat', keyVal = ''
+      if ('stat'    in mod) { modType = 'stat';    keyVal = mod.stat }
+      else if ('resist' in mod) { modType = 'resist';  keyVal = mod.resist }
+      else if ('damage' in mod) { modType = 'damage';  keyVal = mod.damage }
+
+      const typeOpts = ['stat','resist','damage'].map(t =>
+        `<option value="${t}"${t === modType ? ' selected' : ''}>${t}</option>`
+      ).join('')
+      const keyArr = modType === 'stat' ? STAT_KEYS : modType === 'resist' ? RESIST_KEYS : DAMAGE_TYPES
+      const keyOpts = keyArr.map(k => `<option value="${k}"${k === keyVal ? ' selected' : ''}>${k}</option>`).join('')
+
+      const row = document.createElement('div')
+      row.className = 'modifier-row'
+      row.innerHTML = `
+        <select data-mod-field="modType" data-idx="${i}" style="flex:1">${typeOpts}</select>
+        <select data-mod-field="modKey"  data-idx="${i}" style="flex:2">${keyOpts}</select>
+        <input  type="text" value="${mod.value ?? 0}" data-mod-field="modValue" data-idx="${i}" style="width:70px" placeholder="Value">
+        <button class="btn-danger btn-sm" data-action="remove-modifier" data-idx="${i}">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  // ability type chips
+  document.getElementById('f-ab-type-chips').addEventListener('click', e => {
+    const chip = e.target.closest('[data-abtype]')
+    if (!chip) return
+    editingAbilityType = chip.dataset.abtype
+    renderAbilitySection({ type: editingAbilityType })
+  })
+
+  // add effect button
+  document.getElementById('f-ab-add-effect').addEventListener('click', () => {
+    editingEffects.push({ kind: 'damage', formula: '', damageType: 'blunt' })
+    renderEffectRows()
+  })
+
+  // effects list delegation
+  const effectsList = document.getElementById('f-ab-effects-list')
+  effectsList.addEventListener('change', e => {
+    const field = e.target.dataset.efField
+    if (!field) return
+    const idx = parseInt(e.target.dataset.idx)
+    if (field === 'kind') {
+      const defaults = {
+        damage:       { kind:'damage', formula:'', damageType:'blunt' },
+        heal:         { kind:'heal', formula:'' },
+        restore_ap:   { kind:'restore_ap', formula:'' },
+        apply_affect: { kind:'apply_affect', affectId:'', duration:null },
+        remove_affect:{ kind:'remove_affect', affectId:'' },
+      }
+      editingEffects[idx] = defaults[e.target.value]
+      renderEffectRows()
+    } else {
+      editingEffects[idx] = { ...editingEffects[idx], [field]: e.target.value }
+    }
+  })
+  effectsList.addEventListener('input', e => {
+    const field = e.target.dataset.efField
+    if (!field || field === 'kind') return
+    editingEffects[parseInt(e.target.dataset.idx)] = { ...editingEffects[parseInt(e.target.dataset.idx)], [field]: e.target.value }
+  })
+  effectsList.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="remove-effect"]')
+    if (!btn) return
+    editingEffects.splice(parseInt(btn.dataset.idx), 1)
+    renderEffectRows()
+  })
+
+  // add modifier button
+  document.getElementById('f-ab-add-modifier').addEventListener('click', () => {
+    editingModifiers.push({ stat: 'brawn', value: 0 })
+    renderModifierRows()
+  })
+
+  // modifiers list delegation
+  const modifiersList = document.getElementById('f-ab-modifiers-list')
+  modifiersList.addEventListener('change', e => {
+    const field = e.target.dataset.modField
+    if (!field) return
+    const idx = parseInt(e.target.dataset.idx)
+    if (field === 'modType') {
+      const defaults = { stat:{stat:'brawn',value:0}, resist:{resist:'resist_sharp',value:0}, damage:{damage:'blunt',value:0} }
+      editingModifiers[idx] = defaults[e.target.value]
+      renderModifierRows()
+    } else if (field === 'modKey') {
+      const mod = editingModifiers[idx]
+      if ('stat'    in mod) editingModifiers[idx] = { stat:    e.target.value, value: mod.value }
+      else if ('resist' in mod) editingModifiers[idx] = { resist:  e.target.value, value: mod.value }
+      else                      editingModifiers[idx] = { damage:  e.target.value, value: mod.value }
+    } else if (field === 'modValue') {
+      editingModifiers[idx] = { ...editingModifiers[idx], value: Number(e.target.value) || 0 }
+    }
+  })
+  modifiersList.addEventListener('input', e => {
+    const { modField: field, idx: idxStr } = e.target.dataset
+    if (field === 'modValue' && idxStr) {
+      editingModifiers[parseInt(idxStr)] = { ...editingModifiers[parseInt(idxStr)], value: Number(e.target.value) || 0 }
+    }
+  })
+  modifiersList.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="remove-modifier"]')
+    if (!btn) return
+    editingModifiers.splice(parseInt(btn.dataset.idx), 1)
+    renderModifierRows()
+  })
+
+  // ── Ability picker ─────────────────────────────────────
+  async function openAbilityPicker(callback) {
+    abilityPickerCallback = callback
+    document.getElementById('ability-picker-search').value = ''
+    if (!allAbilitiesCache.length) {
+      try {
+        const res = await fetch(`${API}/admin/data/abilities`, { credentials: 'include' })
+        if (res.ok) allAbilitiesCache = await res.json()
+      } catch { /* ignore */ }
+    }
+    renderAbilityPickerList('')
+    document.getElementById('ability-picker-overlay').hidden = false
+  }
+
+  function renderAbilityPickerList(search) {
+    const list = document.getElementById('ability-picker-list')
+    const q = search.toLowerCase()
+    const filtered = q
+      ? allAbilitiesCache.filter(a => a.id.includes(q) || a.name.toLowerCase().includes(q))
+      : allAbilitiesCache
+    list.innerHTML = filtered.length ? '' : '<p class="empty">No abilities found.</p>'
+    for (const a of filtered) {
+      const row = document.createElement('div')
+      row.className = 'ability-pick-row'
+      row.innerHTML = `<strong>${esc(a.name)}</strong> <span style="color:var(--muted);font-size:0.8rem">${esc(a.id)}</span>`
+      row.addEventListener('click', () => {
+        document.getElementById('ability-picker-overlay').hidden = true
+        if (abilityPickerCallback) abilityPickerCallback(a.id)
+      })
+      list.appendChild(row)
+    }
+  }
+
+  document.getElementById('ability-picker-search').addEventListener('input', e => {
+    renderAbilityPickerList(e.target.value.trim())
+  })
+
+  document.getElementById('ability-picker-cancel').addEventListener('click', () => {
+    document.getElementById('ability-picker-overlay').hidden = true
+    if (abilityPickerCallback) abilityPickerCallback(null)
   })
 
   // ── Helpers ────────────────────────────────────────────
