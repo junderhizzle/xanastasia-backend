@@ -1,5 +1,21 @@
 import type { StatKey, ResistKey } from './save'
 
+// ─── Scope ────────────────────────────────────────────────────────────────────
+// Controls who can use this ability and how the admin UI filters it.
+// 'player'  — designed for player classes; rhythm fields apply; only shown in
+//             class ability assignment
+// 'enemy'   — designed for enemy AI; rhythm fields are ignored by the engine;
+//             only shown in enemy ability assignment
+// 'any'     — usable by both (e.g. a shared "Basic Attack", or a Blue Mage
+//             situation where a player learns an enemy ability)
+//
+// TARGETING PERSPECTIVE: TargetType values are always resolved from the acting
+// unit's point of view. When an enemy uses 'single_enemy', the engine resolves
+// that as a player-party member, not a fellow enemy. 'single_ally' from an
+// enemy resolves to another enemy in the same encounter group.
+
+export type AbilityScope = 'player' | 'enemy' | 'any'
+
 // ─── Targeting ────────────────────────────────────────────────────────────────
 
 export type TargetType =
@@ -17,6 +33,7 @@ export type DamageType = 'sharp' | 'blunt' | 'holy' | 'unholy' | 'poison' | 'fir
 
 // ─── Effects ──────────────────────────────────────────────────────────────────
 // formula: expression string evaluated by the game engine (e.g. "brawn * 2 + 10")
+// Valid variables: vitality, brawn, arcana, piety, cunning, speed, primaryStat
 
 export type AbilityEffect =
   | { kind: 'damage';        formula: string; damageType: DamageType }
@@ -27,10 +44,17 @@ export type AbilityEffect =
 
 // ─── Active ability ───────────────────────────────────────────────────────────
 
+export type RhythmSpeed = 'slow' | 'medium' | 'fast'
+
 export interface ActiveAbility {
   type: 'active'
+  scope: AbilityScope
   apCost: number
   target: TargetType
+  /** Number of hit zones on the Trial of Fate dial (1–5). Ignored for enemy-scoped abilities. */
+  rhythmNodes: 1 | 2 | 3 | 4 | 5
+  /** Speed of the Trial of Fate dial. Ignored for enemy-scoped abilities. */
+  rhythmSpeed: RhythmSpeed
   effects: AbilityEffect[]
 }
 
@@ -79,6 +103,7 @@ export interface ReactivePassive {
 
 export interface PassiveAbility {
   type: 'passive'
+  scope: AbilityScope
   /** Permanent stat and resist bonuses applied while ability is known */
   modifiers: PassiveModifier[]
   /** Trigger-based reactions resolved via TrialOfFate */

@@ -322,11 +322,21 @@
 
     <!-- Ability editor section -->
     <div id="f-ability-section" hidden>
-      <div class="field">
-        <label>Type</label>
-        <div class="section-chips" id="f-ab-type-chips">
-          <button class="chip active" data-abtype="active">Active</button>
-          <button class="chip" data-abtype="passive">Passive</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+        <div class="field">
+          <label>Type</label>
+          <div class="section-chips" id="f-ab-type-chips">
+            <button class="chip active" data-abtype="active">Active</button>
+            <button class="chip" data-abtype="passive">Passive</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Scope</label>
+          <select id="f-ab-scope">
+            <option value="player">Player — class abilities, rhythm applies</option>
+            <option value="enemy">Enemy — AI only, rhythm ignored</option>
+            <option value="any">Any — usable by both sides</option>
+          </select>
         </div>
       </div>
       <!-- Active fields -->
@@ -508,7 +518,7 @@
     abilities: {
       label: 'Abilities', singular: 'Ability',
       assetFields: [],
-      defaultData: { type: 'active', apCost: 3, target: 'single_enemy', rhythmNodes: 3, rhythmSpeed: 'medium', effects: [{ kind: 'damage', formula: 'brawn * 2', damageType: 'blunt' }] },
+      defaultData: { type: 'active', scope: 'player', apCost: 3, target: 'single_enemy', rhythmNodes: 3, rhythmSpeed: 'medium', effects: [{ kind: 'damage', formula: 'brawn * 2', damageType: 'blunt' }] },
     },
     items: {
       label: 'Items', singular: 'Item',
@@ -840,6 +850,7 @@
       if (editingAbilityType === 'active') {
         parsedData = {
           type: 'active',
+          scope: document.getElementById('f-ab-scope').value,
           apCost: parseInt(document.getElementById('f-ab-ap').value) || 0,
           target: document.getElementById('f-ab-target').value,
           rhythmNodes: parseInt(document.getElementById('f-ab-nodes').value),
@@ -855,7 +866,7 @@
       } else {
         let reactives = []
         try { reactives = JSON.parse(document.getElementById('f-ab-reactives').value) } catch { /* use empty */ }
-        parsedData = { type: 'passive', modifiers: [...editingModifiers], reactives }
+        parsedData = { type: 'passive', scope: document.getElementById('f-ab-scope').value, modifiers: [...editingModifiers], reactives }
       }
     } else if (currentKey === 'classes') {
       try { parsedData = JSON.parse(fData.value) }
@@ -1393,7 +1404,7 @@
       if (editingAbilities.find(a => a.abilityId === abilityId)) return
       editingAbilities.push({ abilityId, unlockLevel: 1 })
       renderClassAbilityList()
-    })
+    }, 'player')
   })
 
   document.getElementById('f-class-ability-list').addEventListener('click', e => {
@@ -1441,7 +1452,7 @@
       if (!abilityId || editingEnemyAbilityIds.includes(abilityId)) return
       editingEnemyAbilityIds.push(abilityId)
       renderEnemyAbilityList()
-    })
+    }, 'enemy')
   })
 
   document.getElementById('f-enemy-ability-list').addEventListener('click', e => {
@@ -1452,6 +1463,16 @@
   })
 
   // ── Ability editor ─────────────────────────────────────
+  function applyRhythmVisibility(scope) {
+    // Rhythm fields are player-only; grey them out (but keep visible) for non-player scope
+    const dim = scope === 'enemy'
+    ;['f-ab-nodes', 'f-ab-speed'].forEach(id => {
+      const el = document.getElementById(id)
+      el.disabled = dim
+      el.closest('.field').style.opacity = dim ? '0.4' : ''
+    })
+  }
+
   function renderAbilitySection(data) {
     editingAbilityType = data?.type ?? 'active'
     document.querySelectorAll('#f-ab-type-chips .chip').forEach(c => {
@@ -1459,6 +1480,10 @@
     })
     document.getElementById('f-ab-active-wrap').hidden  = editingAbilityType !== 'active'
     document.getElementById('f-ab-passive-wrap').hidden = editingAbilityType !== 'passive'
+
+    const scope = data?.scope ?? 'player'
+    document.getElementById('f-ab-scope').value = scope
+    applyRhythmVisibility(scope)
 
     if (editingAbilityType === 'active') {
       document.getElementById('f-ab-ap').value    = String(data?.apCost ?? 3)
@@ -1536,6 +1561,11 @@
       list.appendChild(row)
     }
   }
+
+  // scope select
+  document.getElementById('f-ab-scope').addEventListener('change', e => {
+    applyRhythmVisibility(e.target.value)
+  })
 
   // ability type chips
   document.getElementById('f-ab-type-chips').addEventListener('click', e => {
@@ -1639,8 +1669,11 @@
   })
 
   // ── Ability picker ─────────────────────────────────────
-  async function openAbilityPicker(callback) {
-    abilityPickerCallback = callback
+  let abilityPickerScopeFilter = null  // null = no filter, or 'player'|'enemy'|'any'
+
+  async function openAbilityPicker(callback, scopeFilter = null) {
+    abilityPickerCallback  = callback
+    abilityPickerScopeFilter = scopeFilter
     document.getElementById('ability-picker-search').value = ''
     if (!allAbilitiesCache.length) {
       try {
@@ -1655,9 +1688,16 @@
   function renderAbilityPickerList(search) {
     const list = document.getElementById('ability-picker-list')
     const q = search.toLowerCase()
+    // scope: player-side picker shows 'player'+'any'; enemy-side shows 'enemy'+'any'
+    let pool = allAbilitiesCache
+    if (abilityPickerScopeFilter === 'player') {
+      pool = pool.filter(a => !a.data?.scope || a.data.scope === 'player' || a.data.scope === 'any')
+    } else if (abilityPickerScopeFilter === 'enemy') {
+      pool = pool.filter(a => !a.data?.scope || a.data.scope === 'enemy'  || a.data.scope === 'any')
+    }
     const filtered = q
-      ? allAbilitiesCache.filter(a => a.id.includes(q) || a.name.toLowerCase().includes(q))
-      : allAbilitiesCache
+      ? pool.filter(a => a.id.includes(q) || a.name.toLowerCase().includes(q))
+      : pool
     list.innerHTML = filtered.length ? '' : '<p class="empty">No abilities found.</p>'
     for (const a of filtered) {
       const row = document.createElement('div')
