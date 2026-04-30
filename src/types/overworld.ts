@@ -20,8 +20,20 @@ export interface OverworldNodeDef {
   unlockConditions: UnlockCondition[]
   /** Displayed in a modal when the node first becomes visible */
   unlockMessage: string | null
-  /** IDs of adjacent overworld nodes */
-  connections: string[]
   /** Set when nodeType === 'dungeon'; null otherwise */
   dungeonId: string | null
+}
+
+// ─── OverworldMapDef ─────────────────────────────────────────────────────────
+// Shape stored in the `data` jsonb column of the overworld_maps table.
+// A single record owns the full graph topology. Edges are undirected.
+// Keep in sync with xanastasia/src/types/overworld.ts
+
+export interface OverworldEdge {
+  from: string
+  to: string
+}
+
+export interface OverworldMapDef {
+  edges: OverworldEdge[]
 }

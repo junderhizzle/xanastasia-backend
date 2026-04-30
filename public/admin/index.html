@@ -160,6 +160,19 @@
     .formula-hint { display:block; font-size:0.72rem; margin-top:0.2rem; min-height:0.9rem; }
     .formula-hint.ok    { color:var(--ok); }
     .formula-hint.error { color:var(--danger); }
+
+    /* ── Dungeon node builder ─────────────────────────────── */
+    .node-row { background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:0.6rem 0.75rem; margin-bottom:0.5rem; }
+    .node-row-header { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem; }
+    .node-type-label { font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent); flex:1; }
+    .node-reorder { display:flex; flex-direction:column; gap:2px; }
+    .node-reorder button { padding:0.1rem 0.35rem; font-size:0.65rem; line-height:1; }
+    .node-enemy-row { display:flex; align-items:center; gap:0.5rem; padding:0.3rem 0.5rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:0.3rem; font-size:0.85rem; }
+    .node-enemy-name { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    /* ── Overworld condition / edge rows ──────────────────── */
+    .ow-cond-row { display:flex; align-items:center; gap:0.5rem; padding:0.4rem 0.5rem; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:0.4rem; }
+    .ow-edge-row { display:flex; align-items:center; gap:0.5rem; padding:0.4rem 0.5rem; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:0.4rem; }
+    .ow-edge-node-btn { flex:1; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   </style>
 </head>
 <body>
@@ -201,6 +214,7 @@
       <div class="sidebar-section" style="margin-top:0.5rem">World</div>
       <button class="sidebar-item" data-section="entity" data-entity="dungeons">Dungeons</button>
       <button class="sidebar-item" data-section="entity" data-entity="overworld-nodes">Overworld Nodes</button>
+      <button class="sidebar-item" data-section="entity" data-entity="overworld-maps">Overworld Map</button>
       <div class="sidebar-section" style="margin-top:0.5rem">Assets</div>
       <button class="sidebar-item" data-section="assets">Library</button>
     </nav>
@@ -397,6 +411,78 @@
       </div>
     </div>
 
+    <!-- Dungeon editor section -->
+    <div id="f-dungeon-section" hidden>
+      <div class="field">
+        <label for="f-dg-desc">Description</label>
+        <textarea id="f-dg-desc" rows="2"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+        <div class="field">
+          <label for="f-dg-level">Recommended Level</label>
+          <input id="f-dg-level" type="text" placeholder="1">
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end;padding-bottom:0.5rem">
+          <label class="checkbox-row"><input id="f-dg-repeatable" type="checkbox"> Repeatable</label>
+        </div>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label" style="display:flex;align-items:center">
+          Nodes
+          <span id="f-dg-boss-warn" style="color:var(--danger);font-size:0.75rem;margin-left:0.75rem" hidden>⚠ Last node must be boss</span>
+        </div>
+        <div id="f-dg-node-list"></div>
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.5rem">
+          <button class="btn-ghost btn-sm" data-dg-addnode="combat">+ Combat</button>
+          <button class="btn-ghost btn-sm" data-dg-addnode="boss">+ Boss</button>
+          <button class="btn-ghost btn-sm" data-dg-addnode="narrative">+ Narrative</button>
+          <button class="btn-ghost btn-sm" data-dg-addnode="loot">+ Loot</button>
+          <button class="btn-ghost btn-sm" data-dg-addnode="trap">+ Trap</button>
+          <button class="btn-ghost btn-sm" data-dg-addnode="recovery">+ Recovery</button>
+          <button class="btn-ghost btn-sm" data-dg-addnode="wheel_effect">+ Wheel Effect</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overworld node editor section -->
+    <div id="f-overworld-section" hidden>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+        <div class="field">
+          <label>Node Type</label>
+          <select id="f-ow-nodetype">
+            <option value="dungeon">Dungeon</option>
+            <option value="town">Town</option>
+            <option value="hidden">Hidden</option>
+          </select>
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end;padding-bottom:0.5rem">
+          <label class="checkbox-row"><input id="f-ow-hidden" type="checkbox"> Hidden until unlocked</label>
+        </div>
+      </div>
+      <div class="field" id="f-ow-dungeon-row">
+        <label for="f-ow-dungeonid">Dungeon ID</label>
+        <input id="f-ow-dungeonid" type="text" placeholder="e.g. cave_dungeon">
+      </div>
+      <div class="field">
+        <label for="f-ow-unlock-msg">Unlock Message <small style="color:var(--muted)">(shown when node first appears — leave blank for none)</small></label>
+        <input id="f-ow-unlock-msg" type="text">
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label">Unlock Conditions</div>
+        <div id="f-ow-cond-list"></div>
+        <button class="btn-ghost btn-sm" id="f-ow-add-cond" style="margin-top:0.35rem">+ Add Condition</button>
+      </div>
+    </div>
+
+    <!-- Overworld map editor section -->
+    <div id="f-overworld-map-section" hidden>
+      <div class="sub-section">
+        <div class="sub-section-label">Edges <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(undirected — A ↔ B is one edge)</small></div>
+        <div id="f-owm-edge-list"></div>
+        <button class="btn-ghost btn-sm" id="f-owm-add-edge" style="margin-top:0.35rem">+ Add Edge</button>
+      </div>
+    </div>
+
     <div class="field" id="f-data-field">
       <label for="f-data">Data <small style="color:var(--muted)">(JSON)</small></label>
       <textarea id="f-data" rows="12"></textarea>
@@ -489,6 +575,30 @@
   </div>
 </div>
 
+<!-- ── Enemy picker modal ──────────────────────────────── -->
+<div id="enemy-picker-overlay" class="overlay" hidden>
+  <div class="modal">
+    <h2>Select Enemy</h2>
+    <input type="text" id="enemy-picker-search" placeholder="Search enemies…" style="width:100%;margin-bottom:0.75rem">
+    <div id="enemy-picker-list" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);"></div>
+    <div class="modal-footer">
+      <button id="enemy-picker-cancel" class="btn-ghost">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Overworld node picker modal ────────────────────── -->
+<div id="node-picker-overlay" class="overlay" hidden>
+  <div class="modal">
+    <h2>Select Overworld Node</h2>
+    <input type="text" id="node-picker-search" placeholder="Search nodes…" style="width:100%;margin-bottom:0.75rem">
+    <div id="node-picker-list" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);"></div>
+    <div class="modal-footer">
+      <button id="node-picker-cancel" class="btn-ghost">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- ── Ability picker modal ─────────────────────────────── -->
 <div id="ability-picker-overlay" class="overlay" hidden>
   <div class="modal">
@@ -564,9 +674,13 @@
         hidden: false,
         unlockConditions: [],
         unlockMessage: null,
-        connections: [],
         dungeonId: null,
       },
+    },
+    'overworld-maps': {
+      label: 'Overworld Maps', singular: 'Overworld Map',
+      assetFields: [],
+      defaultData: { edges: [] },
     },
   }
 
@@ -589,6 +703,23 @@
   // ability picker state
   let abilityPickerCallback = null
   let allAbilitiesCache     = []
+
+  // enemy picker state
+  let enemyPickerCallback = null
+  let allEnemiesCache     = []
+
+  // dungeon editor state
+  let editingDungeonNodes = []
+
+  // overworld node editor state
+  let editingOWUnlockConditions = []
+
+  // overworld map editor state
+  let editingOWEdges = []
+
+  // overworld node picker state
+  let nodePickerCallback = null
+  let allOWNodesCache    = []
 
   // picker state
   let pickerResolve   = null
@@ -752,10 +883,15 @@
   newBtn.addEventListener('click', openCreate)
 
   function showHideModalSections() {
-    document.getElementById('f-enemy-section').hidden   = currentKey !== 'enemies'
-    document.getElementById('f-class-section').hidden   = currentKey !== 'classes'
-    document.getElementById('f-ability-section').hidden = currentKey !== 'abilities'
-    document.getElementById('f-data-field').hidden      = currentKey === 'abilities'
+    document.getElementById('f-enemy-section').hidden    = currentKey !== 'enemies'
+    document.getElementById('f-class-section').hidden    = currentKey !== 'classes'
+    document.getElementById('f-ability-section').hidden  = currentKey !== 'abilities'
+    document.getElementById('f-dungeon-section').hidden       = currentKey !== 'dungeons'
+    document.getElementById('f-overworld-section').hidden      = currentKey !== 'overworld-nodes'
+    document.getElementById('f-overworld-map-section').hidden  = currentKey !== 'overworld-maps'
+    document.getElementById('f-data-field').hidden             = ['abilities', 'dungeons', 'overworld-nodes', 'overworld-maps'].includes(currentKey)
+    // wide modal for entities with complex list builders
+    overlay.querySelector('.modal').classList.toggle('modal-wide', ['dungeons', 'overworld-nodes', 'overworld-maps'].includes(currentKey))
   }
 
   async function openCreate() {
@@ -766,6 +902,9 @@
     editingModifiers = []
     editingAbilities = []
     editingEnemyAbilityIds = []
+    editingDungeonNodes = []
+    editingOWUnlockConditions = []
+    editingOWEdges = []
     modalTitle.textContent = `New ${singular}`
     fId.value = ''; fId.disabled = false
     fName.value = ''
@@ -783,6 +922,12 @@
       renderEnemySection(defaultData)
       const { abilityIds: _a, imageId: _b, behaviorRole: _c, ...jsonPart } = defaultData
       fData.value = JSON.stringify(jsonPart, null, 2)
+    } else if (currentKey === 'dungeons') {
+      renderDungeonSection(defaultData)
+    } else if (currentKey === 'overworld-nodes') {
+      renderOWSection(defaultData)
+    } else if (currentKey === 'overworld-maps') {
+      renderOWMapSection(defaultData)
     } else {
       fData.value = JSON.stringify(defaultData, null, 2)
     }
@@ -801,6 +946,9 @@
       editingModifiers = []
       editingAbilities = []
       editingEnemyAbilityIds = []
+      editingDungeonNodes = []
+      editingOWUnlockConditions = []
+      editingOWEdges = []
 
       const assetFields = ENTITIES[currentKey].assetFields
       for (const f of assetFields) {
@@ -824,6 +972,12 @@
         renderEnemySection(record.data ?? {})
         const { abilityIds: _a, imageId: _b, behaviorRole: _c, ...jsonPart } = record.data ?? {}
         fData.value = JSON.stringify(jsonPart, null, 2)
+      } else if (currentKey === 'dungeons') {
+        renderDungeonSection(record.data ?? {})
+      } else if (currentKey === 'overworld-nodes') {
+        renderOWSection(record.data ?? {})
+      } else if (currentKey === 'overworld-maps') {
+        renderOWMapSection(record.data ?? {})
       } else {
         fData.value = JSON.stringify(record.data, null, 2)
       }
@@ -912,6 +1066,34 @@
       parsedData.abilityIds    = [...editingEnemyAbilityIds]
       parsedData.behaviorRole  = document.getElementById('f-enemy-role').value
       parsedData.imageId       = editingAssets.imageId ?? null
+    } else if (currentKey === 'dungeons') {
+      const lastNode = editingDungeonNodes[editingDungeonNodes.length - 1]
+      if (!editingDungeonNodes.length || lastNode?.type !== 'boss') {
+        showAlert(modalAlert, 'Last node must be a boss node', 'error'); return
+      }
+      parsedData = {
+        description: document.getElementById('f-dg-desc').value.trim(),
+        recommendedLevel: parseInt(document.getElementById('f-dg-level').value) || 1,
+        isRepeatable: document.getElementById('f-dg-repeatable').checked,
+        nodes: editingDungeonNodes.map(n => {
+          if (n.type === 'trap')     return { ...n, hpDamagePct: Number(n.hpDamagePct) || 0, apDamagePct: Number(n.apDamagePct) || 0 }
+          if (n.type === 'recovery') return { ...n, hpRecoverPct: Number(n.hpRecoverPct) || 0, apRecoverPct: Number(n.apRecoverPct) || 0 }
+          return n
+        }),
+      }
+    } else if (currentKey === 'overworld-nodes') {
+      const nodeType = document.getElementById('f-ow-nodetype').value
+      parsedData = {
+        nodeType,
+        hidden: document.getElementById('f-ow-hidden').checked,
+        unlockConditions: [...editingOWUnlockConditions],
+        unlockMessage: document.getElementById('f-ow-unlock-msg').value.trim() || null,
+        dungeonId: nodeType === 'dungeon' ? (document.getElementById('f-ow-dungeonid').value.trim() || null) : null,
+      }
+    } else if (currentKey === 'overworld-maps') {
+      const invalid = editingOWEdges.some(e => !e.from || !e.to)
+      if (invalid) { showAlert(modalAlert, 'All edges must have both nodes selected', 'error'); return }
+      parsedData = { edges: editingOWEdges.map(e => ({ from: e.from, to: e.to })) }
     } else {
       try { parsedData = JSON.parse(fData.value) }
       catch { showAlert(modalAlert, 'Data field is not valid JSON', 'error'); return }
@@ -939,7 +1121,9 @@
         if (!res.ok) { const err = await res.json().catch(() => ({})); showAlert(modalAlert, err.error ?? 'Update failed', 'error'); return }
       }
       overlay.hidden = true
-      if (currentKey === 'abilities') allAbilitiesCache = []
+      if (currentKey === 'abilities')      allAbilitiesCache = []
+      if (currentKey === 'enemies')        allEnemiesCache   = []
+      if (currentKey === 'overworld-nodes') allOWNodesCache  = []
       await loadRows()
       showAlert(cmsAlert, editingId ? `${singular} updated.` : `${singular} created.`, 'ok')
     } catch { showAlert(modalAlert, 'Network error', 'error') }
@@ -1696,6 +1880,53 @@
     renderModifierRows()
   })
 
+  // ── Enemy picker ───────────────────────────────────────
+  async function openEnemyPicker(callback) {
+    enemyPickerCallback = callback
+    document.getElementById('enemy-picker-search').value = ''
+    if (!allEnemiesCache.length) {
+      try {
+        const res = await fetch(`${API}/admin/data/enemies`, { credentials: 'include' })
+        if (res.ok) allEnemiesCache = await res.json()
+      } catch { /* ignore */ }
+    }
+    renderEnemyPickerList('')
+    document.getElementById('enemy-picker-overlay').hidden = false
+  }
+
+  function renderEnemyPickerList(search) {
+    const list = document.getElementById('enemy-picker-list')
+    const q = search.toLowerCase()
+    const filtered = q
+      ? allEnemiesCache.filter(e => e.id.includes(q) || e.name.toLowerCase().includes(q))
+      : allEnemiesCache
+    list.innerHTML = filtered.length ? '' : '<p class="empty">No enemies found.</p>'
+    for (const enemy of filtered) {
+      const row = document.createElement('div')
+      row.className = 'ability-pick-row'
+      row.innerHTML = `<strong>${esc(enemy.name)}</strong> <span style="color:var(--muted);font-size:0.8rem">${esc(enemy.id)}</span>`
+      row.addEventListener('click', () => {
+        document.getElementById('enemy-picker-overlay').hidden = true
+        if (enemyPickerCallback) enemyPickerCallback(enemy.id)
+      })
+      list.appendChild(row)
+    }
+  }
+
+  document.getElementById('enemy-picker-search').addEventListener('input', e => {
+    renderEnemyPickerList(e.target.value.trim())
+  })
+  document.getElementById('enemy-picker-cancel').addEventListener('click', () => {
+    document.getElementById('enemy-picker-overlay').hidden = true
+    if (enemyPickerCallback) enemyPickerCallback(null)
+  })
+  document.getElementById('enemy-picker-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('enemy-picker-overlay')) {
+      document.getElementById('enemy-picker-overlay').hidden = true
+      if (enemyPickerCallback) enemyPickerCallback(null)
+    }
+  })
+
   // ── Ability picker ─────────────────────────────────────
   let abilityPickerScopeFilter = null  // null = no filter, or 'player'|'enemy'|'any'
 
@@ -1748,6 +1979,333 @@
   document.getElementById('ability-picker-cancel').addEventListener('click', () => {
     document.getElementById('ability-picker-overlay').hidden = true
     if (abilityPickerCallback) abilityPickerCallback(null)
+  })
+
+  // ── Overworld map editor ───────────────────────────────
+  function renderOWMapSection(data) {
+    editingOWEdges = [...(data.edges ?? [])]
+    renderOWEdgeList()
+  }
+
+  function renderOWEdgeList() {
+    const list = document.getElementById('f-owm-edge-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingOWEdges.length; i++) {
+      const edge = editingOWEdges[i]
+      const fromNode = allOWNodesCache.find(n => n.id === edge.from)
+      const toNode   = allOWNodesCache.find(n => n.id === edge.to)
+      const fromLabel = fromNode ? `${fromNode.name}` : (edge.from || 'Select node…')
+      const toLabel   = toNode   ? `${toNode.name}`   : (edge.to   || 'Select node…')
+      const row = document.createElement('div')
+      row.className = 'ow-edge-row'
+      row.innerHTML = `
+        <button class="btn-ghost btn-sm ow-edge-node-btn" data-action="pick-edge-node" data-ei="${i}" data-side="from"
+          style="${!edge.from ? 'color:var(--muted)' : ''}">${esc(fromLabel)}</button>
+        <span style="color:var(--muted);flex-shrink:0">↔</span>
+        <button class="btn-ghost btn-sm ow-edge-node-btn" data-action="pick-edge-node" data-ei="${i}" data-side="to"
+          style="${!edge.to ? 'color:var(--muted)' : ''}">${esc(toLabel)}</button>
+        <button class="btn-danger btn-sm" data-action="remove-edge" data-ei="${i}" style="flex-shrink:0">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  document.getElementById('f-owm-add-edge').addEventListener('click', () => {
+    editingOWEdges.push({ from: '', to: '' })
+    renderOWEdgeList()
+  })
+
+  document.getElementById('f-owm-edge-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]')
+    if (!btn) return
+    const { action, ei, side } = btn.dataset
+    const idx = parseInt(ei)
+    if (action === 'remove-edge') {
+      editingOWEdges.splice(idx, 1)
+      renderOWEdgeList()
+    } else if (action === 'pick-edge-node') {
+      openNodePicker(nodeId => {
+        if (!nodeId) return
+        editingOWEdges[idx] = { ...editingOWEdges[idx], [side]: nodeId }
+        renderOWEdgeList()
+      })
+    }
+  })
+
+  // ── Overworld node picker ───────────────────────────────
+  async function openNodePicker(callback) {
+    nodePickerCallback = callback
+    document.getElementById('node-picker-search').value = ''
+    if (!allOWNodesCache.length) {
+      try {
+        const res = await fetch(`${API}/admin/data/overworld-nodes`, { credentials: 'include' })
+        if (res.ok) allOWNodesCache = await res.json()
+      } catch { /* ignore */ }
+    }
+    renderNodePickerList('')
+    document.getElementById('node-picker-overlay').hidden = false
+  }
+
+  function renderNodePickerList(search) {
+    const list = document.getElementById('node-picker-list')
+    const q = search.toLowerCase()
+    const filtered = q
+      ? allOWNodesCache.filter(n => n.id.includes(q) || n.name.toLowerCase().includes(q))
+      : allOWNodesCache
+    list.innerHTML = filtered.length ? '' : '<p class="empty">No nodes found.</p>'
+    for (const node of filtered) {
+      const row = document.createElement('div')
+      row.className = 'ability-pick-row'
+      row.innerHTML = `<strong>${esc(node.name)}</strong> <span style="color:var(--muted);font-size:0.8rem">${esc(node.id)}</span>`
+      row.addEventListener('click', () => {
+        document.getElementById('node-picker-overlay').hidden = true
+        if (nodePickerCallback) nodePickerCallback(node.id)
+      })
+      list.appendChild(row)
+    }
+  }
+
+  document.getElementById('node-picker-search').addEventListener('input', e => {
+    renderNodePickerList(e.target.value.trim())
+  })
+  document.getElementById('node-picker-cancel').addEventListener('click', () => {
+    document.getElementById('node-picker-overlay').hidden = true
+    if (nodePickerCallback) nodePickerCallback(null)
+  })
+  document.getElementById('node-picker-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('node-picker-overlay')) {
+      document.getElementById('node-picker-overlay').hidden = true
+      if (nodePickerCallback) nodePickerCallback(null)
+    }
+  })
+
+  // ── Overworld node editor ──────────────────────────────
+  const UNLOCK_CONDITION_TYPES = ['dungeon_cleared', 'quest_complete', 'quest_available']
+
+  function renderOWSection(data) {
+    const nodeType = data.nodeType ?? 'dungeon'
+    document.getElementById('f-ow-nodetype').value    = nodeType
+    document.getElementById('f-ow-hidden').checked    = data.hidden ?? false
+    document.getElementById('f-ow-dungeonid').value   = data.dungeonId ?? ''
+    document.getElementById('f-ow-unlock-msg').value  = data.unlockMessage ?? ''
+    document.getElementById('f-ow-dungeon-row').hidden = nodeType !== 'dungeon'
+    editingOWUnlockConditions = [...(data.unlockConditions ?? [])]
+    renderOWUnlockConditionList()
+  }
+
+  document.getElementById('f-ow-nodetype').addEventListener('change', e => {
+    document.getElementById('f-ow-dungeon-row').hidden = e.target.value !== 'dungeon'
+  })
+
+  function renderOWUnlockConditionList() {
+    const list = document.getElementById('f-ow-cond-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingOWUnlockConditions.length; i++) {
+      const cond = editingOWUnlockConditions[i]
+      const typeOpts = UNLOCK_CONDITION_TYPES.map(t =>
+        `<option value="${t}"${t === cond.type ? ' selected' : ''}>${t.replace(/_/g, ' ')}</option>`
+      ).join('')
+      const idField = cond.type === 'dungeon_cleared'
+        ? `<input type="text" value="${esc(cond.dungeonId ?? '')}" data-owci="${i}" data-owcf="dungeonId" placeholder="Dungeon ID" style="flex:2">`
+        : `<input type="text" value="${esc(cond.questId ?? '')}"   data-owci="${i}" data-owcf="questId"   placeholder="Quest ID"   style="flex:2">`
+      const row = document.createElement('div')
+      row.className = 'ow-cond-row'
+      row.innerHTML = `
+        <select data-owci="${i}" data-owcf="type" style="flex:2">${typeOpts}</select>
+        ${idField}
+        <button class="btn-danger btn-sm" data-action="remove-ow-cond" data-owci="${i}">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  document.getElementById('f-ow-add-cond').addEventListener('click', () => {
+    editingOWUnlockConditions.push({ type: 'dungeon_cleared', dungeonId: '' })
+    renderOWUnlockConditionList()
+  })
+
+  const owCondList = document.getElementById('f-ow-cond-list')
+  owCondList.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="remove-ow-cond"]')
+    if (!btn) return
+    editingOWUnlockConditions.splice(parseInt(btn.dataset.owci), 1)
+    renderOWUnlockConditionList()
+  })
+  owCondList.addEventListener('change', e => {
+    const { owci, owcf } = e.target.dataset
+    if (owci === undefined || !owcf) return
+    const idx = parseInt(owci)
+    if (owcf === 'type') {
+      editingOWUnlockConditions[idx] = e.target.value === 'dungeon_cleared'
+        ? { type: 'dungeon_cleared', dungeonId: '' }
+        : { type: e.target.value, questId: '' }
+      renderOWUnlockConditionList()
+    } else {
+      editingOWUnlockConditions[idx] = { ...editingOWUnlockConditions[idx], [owcf]: e.target.value }
+    }
+  })
+  owCondList.addEventListener('input', e => {
+    const { owci, owcf } = e.target.dataset
+    if (owci === undefined || !owcf || owcf === 'type') return
+    editingOWUnlockConditions[parseInt(owci)] = { ...editingOWUnlockConditions[parseInt(owci)], [owcf]: e.target.value }
+  })
+
+  // ── Dungeon editor ─────────────────────────────────────
+  const WHEEL_EFFECT_TYPES = [
+    'speedup','slowdown','accelerator','decelerator',
+    'shrink_windows','grow_windows','perfect_only','imperfect',
+    'all_perfect','blind','chained','doubletap',
+  ]
+
+  function defaultDungeonNode(type) {
+    if (type === 'combat')       return { type: 'combat', enemies: [] }
+    if (type === 'boss')         return { type: 'boss', enemies: [], partyRecovery: false, entranceMessage: '' }
+    if (type === 'narrative')    return { type: 'narrative', message: '' }
+    if (type === 'loot')         return { type: 'loot', itemId: '', message: '' }
+    if (type === 'trap')         return { type: 'trap', hpDamagePct: 10, apDamagePct: 0, message: '' }
+    if (type === 'recovery')     return { type: 'recovery', hpRecoverPct: 20, apRecoverPct: 20, message: '' }
+    if (type === 'wheel_effect') return { type: 'wheel_effect', effect: 'speedup', message: '' }
+    return { type }
+  }
+
+  function renderDungeonSection(data) {
+    document.getElementById('f-dg-desc').value        = data.description ?? ''
+    document.getElementById('f-dg-level').value       = String(data.recommendedLevel ?? 1)
+    document.getElementById('f-dg-repeatable').checked = data.isRepeatable ?? false
+    editingDungeonNodes = [...(data.nodes ?? [])]
+    renderDungeonNodeList()
+  }
+
+  function renderDungeonNodeList() {
+    const list = document.getElementById('f-dg-node-list')
+    list.innerHTML = ''
+    const warn = document.getElementById('f-dg-boss-warn')
+    const last = editingDungeonNodes[editingDungeonNodes.length - 1]
+    warn.hidden = editingDungeonNodes.length === 0 || last?.type === 'boss'
+
+    for (let i = 0; i < editingDungeonNodes.length; i++) {
+      const node = editingDungeonNodes[i]
+      const isFirst = i === 0
+      const isLast  = i === editingDungeonNodes.length - 1
+
+      let fields = ''
+      if (node.type === 'combat' || node.type === 'boss') {
+        const enemies = node.enemies ?? []
+        const enemyRows = enemies.map((eid, ei) => {
+          const found = allEnemiesCache.find(e => e.id === eid)
+          const label = found
+            ? `<strong>${esc(found.name)}</strong> <span style="color:var(--muted);font-size:0.75rem">${esc(eid)}</span>`
+            : `<span style="color:var(--muted)">${esc(eid)}</span>`
+          return `<div class="node-enemy-row">
+            <span class="node-enemy-name">${label}</span>
+            <button class="btn-danger btn-sm" data-action="remove-node-enemy" data-ni="${i}" data-ei="${ei}">×</button>
+          </div>`
+        }).join('')
+        const canAdd = enemies.length < 3
+        const bossExtra = node.type === 'boss' ? `
+          <div class="field" style="margin-top:0.5rem">
+            <label>Entrance Message</label>
+            <input type="text" value="${esc(node.entranceMessage ?? '')}" data-ni="${i}" data-nf="entranceMessage">
+          </div>
+          <label class="checkbox-row" style="margin-top:0.25rem">
+            <input type="checkbox" data-ni="${i}" data-nf="partyRecovery" ${node.partyRecovery ? 'checked' : ''}> Party recovers before this boss
+          </label>` : ''
+        fields = `<div style="margin-bottom:0.35rem">${enemyRows}${canAdd
+          ? `<button class="btn-ghost btn-sm" data-action="add-node-enemy" data-ni="${i}">+ Add Enemy</button>`
+          : ''}</div>${bossExtra}`
+      } else if (node.type === 'narrative') {
+        fields = `<div class="field"><label>Message</label><textarea rows="2" data-ni="${i}" data-nf="message">${esc(node.message ?? '')}</textarea></div>`
+      } else if (node.type === 'loot') {
+        fields = `
+          <div class="field"><label>Item ID</label><input type="text" value="${esc(node.itemId ?? '')}" data-ni="${i}" data-nf="itemId"></div>
+          <div class="field"><label>Message <small style="color:var(--muted)">(optional)</small></label><input type="text" value="${esc(node.message ?? '')}" data-ni="${i}" data-nf="message"></div>`
+      } else if (node.type === 'trap') {
+        fields = `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+            <div class="field"><label>HP Damage %</label><input type="text" value="${node.hpDamagePct ?? 0}" data-ni="${i}" data-nf="hpDamagePct"></div>
+            <div class="field"><label>AP Damage %</label><input type="text" value="${node.apDamagePct ?? 0}" data-ni="${i}" data-nf="apDamagePct"></div>
+          </div>
+          <div class="field"><label>Message <small style="color:var(--muted)">(optional)</small></label><input type="text" value="${esc(node.message ?? '')}" data-ni="${i}" data-nf="message"></div>`
+      } else if (node.type === 'recovery') {
+        fields = `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+            <div class="field"><label>HP Recover %</label><input type="text" value="${node.hpRecoverPct ?? 0}" data-ni="${i}" data-nf="hpRecoverPct"></div>
+            <div class="field"><label>AP Recover %</label><input type="text" value="${node.apRecoverPct ?? 0}" data-ni="${i}" data-nf="apRecoverPct"></div>
+          </div>
+          <div class="field"><label>Message <small style="color:var(--muted)">(optional)</small></label><input type="text" value="${esc(node.message ?? '')}" data-ni="${i}" data-nf="message"></div>`
+      } else if (node.type === 'wheel_effect') {
+        const effectOpts = WHEEL_EFFECT_TYPES.map(e =>
+          `<option value="${e}"${e === node.effect ? ' selected' : ''}>${e.replace(/_/g, ' ')}</option>`
+        ).join('')
+        fields = `
+          <div class="field"><label>Effect</label><select data-ni="${i}" data-nf="effect">${effectOpts}</select></div>
+          <div class="field"><label>Message <small style="color:var(--muted)">(optional)</small></label><input type="text" value="${esc(node.message ?? '')}" data-ni="${i}" data-nf="message"></div>`
+      }
+
+      const div = document.createElement('div')
+      div.className = 'node-row'
+      div.innerHTML = `
+        <div class="node-row-header">
+          <div class="node-reorder">
+            <button class="btn-ghost" data-action="node-up"   data-ni="${i}" ${isFirst ? 'disabled' : ''}>▲</button>
+            <button class="btn-ghost" data-action="node-down" data-ni="${i}" ${isLast  ? 'disabled' : ''}>▼</button>
+          </div>
+          <span class="node-type-label">${node.type.replace(/_/g, ' ')} <span style="font-weight:400;color:var(--muted)">#${i + 1}</span></span>
+          <button class="btn-danger btn-sm" data-action="remove-node" data-ni="${i}">×</button>
+        </div>
+        ${fields}`
+      list.appendChild(div)
+    }
+  }
+
+  // add-node buttons
+  document.getElementById('f-dungeon-section').addEventListener('click', e => {
+    const addBtn = e.target.closest('[data-dg-addnode]')
+    if (addBtn) {
+      editingDungeonNodes.push(defaultDungeonNode(addBtn.dataset.dgAddnode))
+      renderDungeonNodeList()
+      return
+    }
+    const btn = e.target.closest('[data-action]')
+    if (!btn) return
+    const { action, ni, ei } = btn.dataset
+    const idx = parseInt(ni)
+    if (action === 'remove-node') {
+      editingDungeonNodes.splice(idx, 1)
+      renderDungeonNodeList()
+    } else if (action === 'node-up' && idx > 0) {
+      ;[editingDungeonNodes[idx - 1], editingDungeonNodes[idx]] = [editingDungeonNodes[idx], editingDungeonNodes[idx - 1]]
+      renderDungeonNodeList()
+    } else if (action === 'node-down' && idx < editingDungeonNodes.length - 1) {
+      ;[editingDungeonNodes[idx + 1], editingDungeonNodes[idx]] = [editingDungeonNodes[idx], editingDungeonNodes[idx + 1]]
+      renderDungeonNodeList()
+    } else if (action === 'add-node-enemy') {
+      openEnemyPicker(enemyId => {
+        if (!enemyId) return
+        const enemies = editingDungeonNodes[idx].enemies ?? []
+        if (enemies.length >= 3 || enemies.includes(enemyId)) return
+        editingDungeonNodes[idx] = { ...editingDungeonNodes[idx], enemies: [...enemies, enemyId] }
+        renderDungeonNodeList()
+      })
+    } else if (action === 'remove-node-enemy') {
+      const enemies = [...(editingDungeonNodes[idx].enemies ?? [])]
+      enemies.splice(parseInt(ei), 1)
+      editingDungeonNodes[idx] = { ...editingDungeonNodes[idx], enemies }
+      renderDungeonNodeList()
+    }
+  })
+
+  // field input/change delegation for node fields
+  const dgNodeList = document.getElementById('f-dg-node-list')
+  dgNodeList.addEventListener('input', e => {
+    const { ni, nf } = e.target.dataset
+    if (ni === undefined || !nf || e.target.type === 'checkbox') return
+    editingDungeonNodes[parseInt(ni)] = { ...editingDungeonNodes[parseInt(ni)], [nf]: e.target.value }
+  })
+  dgNodeList.addEventListener('change', e => {
+    const { ni, nf } = e.target.dataset
+    if (ni === undefined || !nf) return
+    if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') return
+    const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value
+    editingDungeonNodes[parseInt(ni)] = { ...editingDungeonNodes[parseInt(ni)], [nf]: val }
   })
 
   // ── Helpers ────────────────────────────────────────────
