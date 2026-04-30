@@ -38,7 +38,7 @@ function makeAdminEntityRoutes(table: GameDataTable): FastifyPluginAsync {
     // GET /  — list all including inactive
     app.get('/', async () => {
       return db
-        .select({ id: t.id, name: t.name, active: t.active, updatedAt: t.updatedAt })
+        .select({ id: t.id, name: t.name, data: t.data, active: t.active, updatedAt: t.updatedAt })
         .from(t as PgTable)
     })
 
