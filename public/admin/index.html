@@ -1675,12 +1675,10 @@
     abilityPickerCallback  = callback
     abilityPickerScopeFilter = scopeFilter
     document.getElementById('ability-picker-search').value = ''
-    if (!allAbilitiesCache.length) {
-      try {
-        const res = await fetch(`${API}/admin/data/abilities`, { credentials: 'include' })
-        if (res.ok) allAbilitiesCache = await res.json()
-      } catch { /* ignore */ }
-    }
+    try {
+      const res = await fetch(`${API}/admin/data/abilities`, { credentials: 'include' })
+      if (res.ok) allAbilitiesCache = await res.json()
+    } catch { /* keep stale cache on network error */ }
     renderAbilityPickerList('')
     document.getElementById('ability-picker-overlay').hidden = false
   }
