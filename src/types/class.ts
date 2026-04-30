@@ -12,9 +12,12 @@ export interface ClassAbility {
 // Read-only during gameplay; editable via admin console.
 
 export interface ClassDef {
+  tier: 1 | 2 | 3
+  /** ID of the parent class. null for Tier 1 base classes. */
+  parentClassId: string | null
+  primaryStat: StatKey
   spriteId: string | null
   portraitId: string | null
-  primaryStat: StatKey
   baseStatistics: Statistics
   baseResistances: Resistances
   /** Flat stat bonuses applied each level-up */
