@@ -157,6 +157,9 @@
     .ability-assign-level { width:70px !important; }
     .ability-pick-row { padding:0.5rem 0.75rem; cursor:pointer; border-bottom:1px solid var(--border); font-size:0.875rem; }
     .ability-pick-row:hover { background:var(--surface); }
+    .formula-hint { display:block; font-size:0.72rem; margin-top:0.2rem; min-height:0.9rem; }
+    .formula-hint.ok    { color:var(--ok); }
+    .formula-hint.error { color:var(--danger); }
   </style>
 </head>
 <body>
@@ -1241,7 +1244,24 @@
   const STAT_KEYS    = ['vitality','brawn','arcana','piety','cunning','speed']
   const RESIST_KEYS  = ['resist_sharp','resist_blunt','resist_holy','resist_unholy','resist_poison','resist_fire','resist_ice']
   const DAMAGE_TYPES = ['sharp','blunt','holy','unholy','poison','fire','ice']
-  const EFFECT_KINDS = ['damage','heal','restore_ap','apply_affect','remove_affect']
+  const EFFECT_KINDS  = ['damage','heal','restore_ap','apply_affect','remove_affect']
+  const FORMULA_VARS  = [...STAT_KEYS, 'primaryStat']
+
+  function validateFormula(formula) {
+    const f = formula.trim()
+    if (!f) return { ok: false, msg: 'formula is empty' }
+    try {
+      const fn = new Function(...FORMULA_VARS, `"use strict"; return (${f})`)
+      const result = fn(...FORMULA_VARS.map(() => 1))
+      if (typeof result !== 'number' || !isFinite(result)) {
+        return { ok: false, msg: 'must evaluate to a finite number' }
+      }
+      return { ok: true }
+    } catch (e) {
+      // Trim noisy V8 preamble like "ReferenceError: foo is not defined"
+      return { ok: false, msg: e.message.replace(/^[A-Za-z]+Error:\s*/, '') }
+    }
+  }
 
   function buildClassDataJson(data) {
     const tier = data.tier ?? 1
@@ -1371,13 +1391,14 @@
         `<option value="${k}"${k === ef.kind ? ' selected' : ''}>${k.replace(/_/g,' ')}</option>`
       ).join('')
 
+      const formulaVarHint = `title="Available: ${FORMULA_VARS.join(', ')}"`
       let extra = ''
       if (ef.kind === 'damage') {
         const dmgOpts = DAMAGE_TYPES.map(d => `<option value="${d}"${d === ef.damageType ? ' selected' : ''}>${d}</option>`).join('')
-        extra = `<div class="field"><label>Formula</label><input type="text" value="${esc(ef.formula ?? '')}" data-ef-field="formula" data-idx="${i}"></div>
+        extra = `<div class="field"><label>Formula</label><input type="text" value="${esc(ef.formula ?? '')}" data-ef-field="formula" data-idx="${i}" data-formula placeholder="e.g. brawn * 2 + 10" ${formulaVarHint}><span class="formula-hint"></span></div>
                  <div class="field"><label>Damage Type</label><select data-ef-field="damageType" data-idx="${i}">${dmgOpts}</select></div>`
       } else if (ef.kind === 'heal' || ef.kind === 'restore_ap') {
-        extra = `<div class="field"><label>Formula</label><input type="text" value="${esc(ef.formula ?? '')}" data-ef-field="formula" data-idx="${i}"></div>`
+        extra = `<div class="field"><label>Formula</label><input type="text" value="${esc(ef.formula ?? '')}" data-ef-field="formula" data-idx="${i}" data-formula placeholder="e.g. piety * 3" ${formulaVarHint}><span class="formula-hint"></span></div>`
       } else if (ef.kind === 'apply_affect') {
         extra = `<div class="field"><label>Affect ID</label><input type="text" value="${esc(ef.affectId ?? '')}" data-ef-field="affectId" data-idx="${i}"></div>
                  <div class="field"><label>Duration</label><input type="text" value="${ef.duration ?? ''}" data-ef-field="duration" data-idx="${i}" placeholder="null = permanent"></div>`
@@ -1468,6 +1489,23 @@
     if (!btn) return
     editingEffects.splice(parseInt(btn.dataset.idx), 1)
     renderEffectRows()
+  })
+
+  // formula validation on blur
+  effectsList.addEventListener('focusout', e => {
+    if (!('formula' in e.target.dataset)) return
+    const hint = e.target.nextElementSibling
+    if (!hint || !hint.classList.contains('formula-hint')) return
+    const formula = e.target.value.trim()
+    if (!formula) { hint.textContent = ''; hint.className = 'formula-hint'; return }
+    const { ok, msg } = validateFormula(formula)
+    hint.textContent = ok ? '✓ valid' : `✗ ${msg}`
+    hint.className   = `formula-hint ${ok ? 'ok' : 'error'}`
+  })
+  effectsList.addEventListener('focusin', e => {
+    if (!('formula' in e.target.dataset)) return
+    const hint = e.target.nextElementSibling
+    if (hint?.classList.contains('formula-hint')) { hint.textContent = ''; hint.className = 'formula-hint' }
   })
 
   // add modifier button
