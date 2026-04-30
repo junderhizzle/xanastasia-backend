@@ -264,6 +264,15 @@
     <!-- Asset assignment rows (shown per entity type) -->
     <div id="f-assets-section"></div>
 
+    <!-- Enemy editor section -->
+    <div id="f-enemy-section" hidden>
+      <div class="sub-section">
+        <div class="sub-section-label">Abilities</div>
+        <div id="f-enemy-ability-list"></div>
+        <button class="btn-ghost btn-sm" id="f-enemy-add-ability">+ Assign Ability</button>
+      </div>
+    </div>
+
     <!-- Class editor section -->
     <div id="f-class-section" hidden>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
@@ -518,10 +527,11 @@
   let rows             = []
   let editingId        = null
   let editingAssets    = {}   // { iconId: assetId|null, imageId: assetId|null, … }
-  let editingAbilityType = 'active'
-  let editingEffects   = []
-  let editingModifiers = []
-  let editingAbilities = []   // [{ abilityId, unlockLevel }] for class editor
+  let editingAbilityType     = 'active'
+  let editingEffects         = []
+  let editingModifiers       = []
+  let editingAbilities       = []   // [{ abilityId, unlockLevel }] for class editor
+  let editingEnemyAbilityIds = []   // string[] for enemy editor
   let assetCache       = {}   // id → asset row
   let assetTypeFilter  = ''
   let assetSearchVal   = ''
@@ -693,6 +703,7 @@
   newBtn.addEventListener('click', openCreate)
 
   function showHideModalSections() {
+    document.getElementById('f-enemy-section').hidden   = currentKey !== 'enemies'
     document.getElementById('f-class-section').hidden   = currentKey !== 'classes'
     document.getElementById('f-ability-section').hidden = currentKey !== 'abilities'
     document.getElementById('f-data-field').hidden      = currentKey === 'abilities'
@@ -705,6 +716,7 @@
     editingEffects = []
     editingModifiers = []
     editingAbilities = []
+    editingEnemyAbilityIds = []
     modalTitle.textContent = `New ${singular}`
     fId.value = ''; fId.disabled = false
     fName.value = ''
@@ -717,6 +729,11 @@
     } else if (currentKey === 'classes') {
       await renderClassSection(defaultData)
       fData.value = JSON.stringify(buildClassDataJson(defaultData), null, 2)
+    } else if (currentKey === 'enemies') {
+      editingEnemyAbilityIds = [...(defaultData.abilityIds ?? [])]
+      renderEnemyAbilityList()
+      const { abilityIds: _a, imageId: _b, ...jsonPart } = defaultData
+      fData.value = JSON.stringify(jsonPart, null, 2)
     } else {
       fData.value = JSON.stringify(defaultData, null, 2)
     }
@@ -734,6 +751,7 @@
       editingEffects = []
       editingModifiers = []
       editingAbilities = []
+      editingEnemyAbilityIds = []
 
       const assetFields = ENTITIES[currentKey].assetFields
       for (const f of assetFields) {
@@ -752,6 +770,11 @@
       } else if (currentKey === 'classes') {
         await renderClassSection(record.data)
         fData.value = JSON.stringify(buildClassDataJson(record.data), null, 2)
+      } else if (currentKey === 'enemies') {
+        editingEnemyAbilityIds = [...(record.data?.abilityIds ?? [])]
+        renderEnemyAbilityList()
+        const { abilityIds: _a, imageId: _b, ...jsonPart } = record.data ?? {}
+        fData.value = JSON.stringify(jsonPart, null, 2)
       } else {
         fData.value = JSON.stringify(record.data, null, 2)
       }
@@ -833,6 +856,11 @@
       for (const f of ENTITIES.classes.assetFields) {
         parsedData[f.key] = editingAssets[f.key] ?? null
       }
+    } else if (currentKey === 'enemies') {
+      try { parsedData = JSON.parse(fData.value) }
+      catch { showAlert(modalAlert, 'Data field is not valid JSON', 'error'); return }
+      parsedData.abilityIds = [...editingEnemyAbilityIds]
+      parsedData.imageId    = editingAssets.imageId ?? null
     } else {
       try { parsedData = JSON.parse(fData.value) }
       catch { showAlert(modalAlert, 'Data field is not valid JSON', 'error'); return }
@@ -1357,6 +1385,35 @@
   document.getElementById('f-class-ability-list').addEventListener('input', e => {
     if (!e.target.dataset.idx) return
     editingAbilities[parseInt(e.target.dataset.idx)].unlockLevel = parseInt(e.target.value) || 1
+  })
+
+  // ── Enemy ability list ─────────────────────────────────
+  function renderEnemyAbilityList() {
+    const list = document.getElementById('f-enemy-ability-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingEnemyAbilityIds.length; i++) {
+      const row = document.createElement('div')
+      row.className = 'ability-assign-row'
+      row.innerHTML = `
+        <span class="ability-assign-name">${esc(editingEnemyAbilityIds[i])}</span>
+        <button class="btn-danger btn-sm" data-action="remove-enemy-ability" data-idx="${i}" title="Remove">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  document.getElementById('f-enemy-add-ability').addEventListener('click', () => {
+    openAbilityPicker(abilityId => {
+      if (!abilityId || editingEnemyAbilityIds.includes(abilityId)) return
+      editingEnemyAbilityIds.push(abilityId)
+      renderEnemyAbilityList()
+    })
+  })
+
+  document.getElementById('f-enemy-ability-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="remove-enemy-ability"]')
+    if (!btn) return
+    editingEnemyAbilityIds.splice(parseInt(btn.dataset.idx), 1)
+    renderEnemyAbilityList()
   })
 
   // ── Ability editor ─────────────────────────────────────
