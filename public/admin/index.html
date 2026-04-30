@@ -1692,9 +1692,11 @@
     // scope: player-side picker shows 'player'+'any'; enemy-side shows 'enemy'+'any'
     let pool = allAbilitiesCache
     if (abilityPickerScopeFilter === 'player') {
+      // legacy abilities (no scope field) are treated as 'player'
       pool = pool.filter(a => !a.data?.scope || a.data.scope === 'player' || a.data.scope === 'any')
     } else if (abilityPickerScopeFilter === 'enemy') {
-      pool = pool.filter(a => !a.data?.scope || a.data.scope === 'enemy'  || a.data.scope === 'any')
+      // strict — legacy abilities are not shown to enemies
+      pool = pool.filter(a => a.data?.scope === 'enemy' || a.data?.scope === 'any')
     }
     const filtered = q
       ? pool.filter(a => a.id.includes(q) || a.name.toLowerCase().includes(q))
