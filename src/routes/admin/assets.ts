@@ -37,10 +37,10 @@ const adminAssetsRoutes: FastifyPluginAsync = async (app) => {
 
     const conditions = []
     if (type)   conditions.push(eq(assets.type, type))
-    if (tags)   {
+    if (tags) {
       const tagList = tags.split(',').map(t => t.trim()).filter(Boolean)
       if (tagList.length > 0) {
-        conditions.push(sql`${assets.tags} ?& ${JSON.stringify(tagList)}::text[]`)
+        conditions.push(sql`${assets.tags} @> ${JSON.stringify(tagList)}::jsonb`)
       }
     }
     if (search) {

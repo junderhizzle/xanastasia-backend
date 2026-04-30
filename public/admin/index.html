@@ -79,6 +79,11 @@
     .asset-meta-tags { display: flex; gap: 0.25rem; flex-wrap: wrap; margin-top: 0.25rem; }
     .tag { font-size: 0.65rem; background: var(--bg); border: 1px solid var(--border); border-radius: 3px; padding: 0.1rem 0.3rem; color: var(--muted); }
     .asset-card-actions { display: flex; gap: 0.25rem; padding: 0.25rem 0.5rem 0.4rem; }
+    .tag-removable { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.7rem; background: var(--bg); border: 1px solid var(--border); border-radius: 3px; padding: 0.1rem 0.4rem 0.1rem 0.4rem; color: var(--muted); }
+    .tag-removable-x { background: none; border: none; color: var(--muted); padding: 0 0 0 0.15rem; font-size: 0.85rem; line-height: 1; cursor: pointer; display: flex; align-items: center; }
+    .tag-removable-x:hover { color: var(--danger); }
+    .tag-input-row { display: flex; gap: 0.5rem; }
+    .tag-list { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.5rem; min-height: 1.5rem; }
 
     /* ── Upload drop zone ───────────────────────────── */
     .dropzone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 2rem; text-align: center; color: var(--muted); cursor: pointer; transition: border-color 0.15s, color 0.15s; margin-bottom: 1rem; }
@@ -201,6 +206,10 @@
       </div>
       <div class="asset-filters">
         <input type="text" id="asset-search" placeholder="Search by ID…" style="width:180px">
+        <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap">
+          <input type="text" id="asset-tag-search" placeholder="Filter by tag…" style="width:150px">
+          <div id="asset-tag-chips" style="display:flex;gap:0.25rem;flex-wrap:wrap"></div>
+        </div>
         <div class="type-chips" id="type-chips">
           <button class="chip active" data-type="">All</button>
           <button class="chip" data-type="item_icon">Item Icon</button>
@@ -284,6 +293,30 @@
   </div>
 </div>
 
+<!-- ── Edit asset modal ────────────────────────────────── -->
+<div id="edit-asset-overlay" class="overlay" hidden>
+  <div class="modal">
+    <h2>Edit Asset</h2>
+    <div id="edit-asset-alert" class="alert alert-error" hidden></div>
+    <div class="field">
+      <label>Tags</label>
+      <div class="tag-input-row">
+        <input id="edit-asset-tag-input" type="text" placeholder="Add tag…" style="flex:1">
+        <button id="edit-asset-tag-add" class="btn-ghost btn-sm">Add</button>
+      </div>
+      <div class="tag-list" id="edit-asset-tag-list"></div>
+    </div>
+    <div class="field">
+      <label for="edit-asset-prompt">Generation prompt <small style="color:var(--muted)">(optional)</small></label>
+      <input id="edit-asset-prompt" type="text" placeholder="e.g. fantasy iron sword, pixel art, dark background">
+    </div>
+    <div class="modal-footer">
+      <button id="edit-asset-cancel" class="btn-ghost">Cancel</button>
+      <button id="edit-asset-save" class="btn-primary">Save</button>
+    </div>
+  </div>
+</div>
+
 <!-- ── Asset picker modal ──────────────────────────────── -->
 <div id="picker-overlay" class="overlay" hidden>
   <div class="modal modal-wide">
@@ -355,6 +388,7 @@
   let assetCache      = {}   // id → asset row
   let assetTypeFilter = ''
   let assetSearchVal  = ''
+  let assetTagFilters = []
 
   // picker state
   let pickerResolve   = null
@@ -660,8 +694,9 @@
     hideAlert(assetsAlert)
     try {
       const params = new URLSearchParams({ limit: '200' })
-      if (assetTypeFilter) params.set('type', assetTypeFilter)
-      if (assetSearchVal)  params.set('search', assetSearchVal)
+      if (assetTypeFilter)          params.set('type', assetTypeFilter)
+      if (assetSearchVal)           params.set('search', assetSearchVal)
+      if (assetTagFilters.length)   params.set('tags', assetTagFilters.join(','))
       const res = await fetch(`${API}/admin/assets?${params}`, { credentials: 'include' })
       if (!res.ok) throw new Error('Failed to load assets')
       allAssets = await res.json()
@@ -685,11 +720,21 @@
           ${a.tags?.length ? `<div class="asset-meta-tags">${a.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
         </div>
         <div class="asset-card-actions">
-          <button class="btn-danger btn-sm" onclick="deleteAsset(${JSON.stringify(esc(a.id))})">Delete</button>
+          <button class="btn-ghost btn-sm" data-action="edit-asset" data-id="${esc(a.id)}">Edit</button>
+          <button class="btn-danger btn-sm" data-action="delete-asset" data-id="${esc(a.id)}">Delete</button>
         </div>`
       assetGrid.appendChild(card)
     }
   }
+
+  // asset grid action delegation (edit / delete)
+  assetGrid.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]')
+    if (!btn) return
+    const { action, id } = btn.dataset
+    if (action === 'delete-asset') deleteAsset(id)
+    else if (action === 'edit-asset') openEditAsset(id)
+  })
 
   // type chip filter
   document.getElementById('type-chips').addEventListener('click', e => {
@@ -706,6 +751,38 @@
     loadAssets()
   })
 
+  const assetTagInput = document.getElementById('asset-tag-search')
+  const assetTagChips = document.getElementById('asset-tag-chips')
+
+  function renderAssetTagChips() {
+    assetTagChips.innerHTML = ''
+    for (const tag of assetTagFilters) {
+      const span = document.createElement('span')
+      span.className = 'tag-removable'
+      span.innerHTML = `${esc(tag)}<button class="tag-removable-x" data-tag="${esc(tag)}" title="Remove filter">×</button>`
+      assetTagChips.appendChild(span)
+    }
+  }
+
+  assetTagChips.addEventListener('click', e => {
+    const btn = e.target.closest('[data-tag]')
+    if (!btn) return
+    assetTagFilters = assetTagFilters.filter(t => t !== btn.dataset.tag)
+    renderAssetTagChips()
+    loadAssets()
+  })
+
+  assetTagInput.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return
+    e.preventDefault()
+    const val = assetTagInput.value.trim()
+    if (!val || assetTagFilters.includes(val)) { assetTagInput.value = ''; return }
+    assetTagFilters.push(val)
+    assetTagInput.value = ''
+    renderAssetTagChips()
+    loadAssets()
+  })
+
   async function deleteAsset(id) {
     if (!confirm('Delete this asset? This cannot be undone.')) return
     try {
@@ -716,6 +793,80 @@
       renderAssetGrid()
     } catch (e) { showAlert(assetsAlert, e.message, 'error') }
   }
+
+  // ── Edit asset modal ───────────────────────────────────
+  let editAssetId   = null
+  let editAssetTags = []
+
+  const editAssetOverlay  = document.getElementById('edit-asset-overlay')
+  const editAssetAlert    = document.getElementById('edit-asset-alert')
+  const editAssetTagInput = document.getElementById('edit-asset-tag-input')
+  const editAssetTagList  = document.getElementById('edit-asset-tag-list')
+  const editAssetPrompt   = document.getElementById('edit-asset-prompt')
+
+  function openEditAsset(id) {
+    const asset = assetCache[id]
+    if (!asset) return
+    editAssetId   = id
+    editAssetTags = [...(asset.tags ?? [])]
+    editAssetPrompt.value   = asset.prompt ?? ''
+    editAssetTagInput.value = ''
+    hideAlert(editAssetAlert)
+    renderEditAssetTags()
+    editAssetOverlay.hidden = false
+    editAssetTagInput.focus()
+  }
+
+  function renderEditAssetTags() {
+    editAssetTagList.innerHTML = ''
+    for (const tag of editAssetTags) {
+      const span = document.createElement('span')
+      span.className = 'tag-removable'
+      span.innerHTML = `${esc(tag)}<button class="tag-removable-x" data-tag="${esc(tag)}" title="Remove tag">×</button>`
+      editAssetTagList.appendChild(span)
+    }
+  }
+
+  editAssetTagList.addEventListener('click', e => {
+    const btn = e.target.closest('[data-tag]')
+    if (!btn) return
+    editAssetTags = editAssetTags.filter(t => t !== btn.dataset.tag)
+    renderEditAssetTags()
+  })
+
+  function addEditTag() {
+    const val = editAssetTagInput.value.trim()
+    if (!val || editAssetTags.includes(val)) { editAssetTagInput.value = ''; return }
+    editAssetTags.push(val)
+    editAssetTagInput.value = ''
+    renderEditAssetTags()
+  }
+
+  document.getElementById('edit-asset-tag-add').addEventListener('click', addEditTag)
+  editAssetTagInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addEditTag() } })
+
+  document.getElementById('edit-asset-cancel').addEventListener('click', () => { editAssetOverlay.hidden = true })
+  editAssetOverlay.addEventListener('click', e => { if (e.target === editAssetOverlay) editAssetOverlay.hidden = true })
+
+  document.getElementById('edit-asset-save').addEventListener('click', async () => {
+    hideAlert(editAssetAlert)
+    const saveBtn = document.getElementById('edit-asset-save')
+    saveBtn.disabled = true
+    try {
+      const res = await fetch(`${API}/admin/assets/${encodeURIComponent(editAssetId)}`, {
+        method: 'PATCH', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tags: editAssetTags, prompt: editAssetPrompt.value.trim() || null }),
+      })
+      if (!res.ok) { const err = await res.json().catch(() => ({})); showAlert(editAssetAlert, err.error ?? 'Save failed', 'error'); return }
+      const updated = await res.json()
+      assetCache[updated.id] = updated
+      allAssets = allAssets.map(a => a.id === updated.id ? updated : a)
+      editAssetOverlay.hidden = true
+      renderAssetGrid()
+    } catch { showAlert(editAssetAlert, 'Network error', 'error') }
+    finally { saveBtn.disabled = false }
+  })
 
   // ── Upload modal ───────────────────────────────────────
   uploadBtn.addEventListener('click', () => {
