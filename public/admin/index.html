@@ -856,7 +856,10 @@
   async function loadRows() {
     try {
       const res = await fetch(`${API}/admin/data/${currentKey}`, { credentials: 'include' })
-      if (!res.ok) throw new Error('Failed to load')
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}))
+        throw new Error(`Failed to load (${res.status})${body.message ? ': ' + body.message : ''}`)
+      }
       rows = await res.json(); renderTable()
     } catch (e) { showAlert(cmsAlert, e.message, 'error') }
   }
