@@ -2,13 +2,12 @@ import type { FastifyPluginAsync } from 'fastify'
 import { eq, and, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { randomUUID } from 'node:crypto'
-import { extname } from 'node:path'
 import sizeOf from 'image-size'
 import { db } from '../../db/index'
 import { assets } from '../../db/schema/assets'
 import { requireAdminAuth } from '../../lib/session'
 import { apiError } from '../../lib/errors'
-import { uploadToR2, deleteFromR2 } from '../../lib/r2'
+import { uploadToR2, deleteFromR2, getAssetUrl } from '../../lib/r2'
 import { ASSET_DIMENSIONS } from '../../lib/assetDimensions'
 import type { AssetType } from '../../db/schema/assets'
 
@@ -55,7 +54,7 @@ const adminAssetsRoutes: FastifyPluginAsync = async (app) => {
       .limit(limit)
       .offset(offset)
 
-    return rows
+    return rows.map(row => ({ ...row, url: getAssetUrl(row.id) }))
   })
 
   // GET /admin/assets/:id
@@ -63,7 +62,7 @@ const adminAssetsRoutes: FastifyPluginAsync = async (app) => {
     const { id } = request.params as { id: string }
     const [row] = await db.select().from(assets).where(eq(assets.id, id))
     if (!row) return reply.code(404).send(apiError('Not found', 'NOT_FOUND'))
-    return row
+    return { ...row, url: getAssetUrl(row.id) }
   })
 
   // POST /admin/assets/upload — multipart file upload
@@ -97,9 +96,7 @@ const adminAssetsRoutes: FastifyPluginAsync = async (app) => {
     }
     const body = Buffer.concat(chunks)
 
-    const ext   = extname(data.filename) || '.bin'
-    const id    = randomUUID()
-    const r2Key = `${type}/${id}${ext}`
+    const id = randomUUID()
 
     // Check dimensions against spec — warn but don't block
     let dimensionWarning: string | undefined
@@ -113,7 +110,7 @@ const adminAssetsRoutes: FastifyPluginAsync = async (app) => {
       } catch { /* non-fatal — proceed if image-size can't parse */ }
     }
 
-    const url = await uploadToR2(r2Key, body, data.mimetype)
+    await uploadToR2(id, body, data.mimetype)
 
     const tags: string[] = tagsField?.value
       ? tagsField.value.split(',').map(t => t.trim()).filter(Boolean)
@@ -121,10 +118,10 @@ const adminAssetsRoutes: FastifyPluginAsync = async (app) => {
 
     const [created] = await db
       .insert(assets)
-      .values({ id, type, r2Key, url, tags, prompt: promptField?.value ?? null })
+      .values({ id, type, tags, prompt: promptField?.value ?? null })
       .returning()
 
-    return reply.code(201).send({ ...created, dimensionWarning })
+    return reply.code(201).send({ ...created, url: getAssetUrl(id), dimensionWarning })
   })
 
   // PATCH /admin/assets/:id — update tags / prompt only
@@ -145,16 +142,16 @@ const adminAssetsRoutes: FastifyPluginAsync = async (app) => {
 
     const [updated] = await db.update(assets).set(updates).where(eq(assets.id, id)).returning()
     if (!updated) return reply.code(404).send(apiError('Not found', 'NOT_FOUND'))
-    return updated
+    return { ...updated, url: getAssetUrl(updated.id) }
   })
 
   // DELETE /admin/assets/:id — remove from R2 and DB
   app.delete('/:id', async (request, reply) => {
     const { id } = request.params as { id: string }
-    const [row] = await db.select({ r2Key: assets.r2Key }).from(assets).where(eq(assets.id, id))
+    const [row] = await db.select({ id: assets.id }).from(assets).where(eq(assets.id, id))
     if (!row) return reply.code(404).send(apiError('Not found', 'NOT_FOUND'))
 
-    await deleteFromR2(row.r2Key)
+    await deleteFromR2(id)
     await db.delete(assets).where(eq(assets.id, id))
     return reply.code(204).send()
   })

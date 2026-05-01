@@ -23,13 +23,20 @@ function getClient() {
   })
 }
 
-export async function uploadToR2(key: string, body: Buffer, contentType: string): Promise<string> {
-  const { bucket, publicUrl } = getR2Config()
-  await getClient().send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: contentType }))
-  return `${publicUrl}/${key}`
+/** Single source of truth for CDN URLs — change R2_PUBLIC_URL to reroute all assets. */
+export function getAssetUrl(id: string): string {
+  const { publicUrl } = getR2Config()
+  return `${publicUrl}/${id}`
 }
 
-export async function deleteFromR2(key: string): Promise<void> {
+// Key is the asset UUID — flat bucket, no type prefix, no extension.
+// Content-Type is preserved at upload time so browsers receive the correct format.
+export async function uploadToR2(id: string, body: Buffer, contentType: string): Promise<void> {
   const { bucket } = getR2Config()
-  await getClient().send(new DeleteObjectCommand({ Bucket: bucket, Key: key }))
+  await getClient().send(new PutObjectCommand({ Bucket: bucket, Key: id, Body: body, ContentType: contentType }))
+}
+
+export async function deleteFromR2(id: string): Promise<void> {
+  const { bucket } = getR2Config()
+  await getClient().send(new DeleteObjectCommand({ Bucket: bucket, Key: id }))
 }
