@@ -9,20 +9,32 @@ export type UnlockCondition =
   | { type: 'quest_complete';   questId: string }
   | { type: 'quest_available';  questId: string }
 
-// ─── OverworldNodeDef ────────────────────────────────────────────────────────
+// ─── Shared base ─────────────────────────────────────────────────────────────
 
-export type OverworldNodeType = 'dungeon' | 'town' | 'hidden'
-
-export interface OverworldNodeDef {
-  nodeType: OverworldNodeType
-  /** Hidden nodes are invisible until all unlockConditions are satisfied */
+interface OverworldNodeBase {
+  /** When true, the node is invisible on the map until all unlockConditions are satisfied */
   hidden: boolean
   unlockConditions: UnlockCondition[]
   /** Displayed in a modal when the node first becomes visible */
   unlockMessage: string | null
-  /** Set when nodeType === 'dungeon'; null otherwise */
-  dungeonId: string | null
 }
+
+// ─── OverworldNodeDef ────────────────────────────────────────────────────────
+
+export interface DungeonNodeDef extends OverworldNodeBase {
+  nodeType: 'dungeon'
+  dungeonId: string
+}
+
+export interface TownNodeDef extends OverworldNodeBase {
+  nodeType: 'town'
+  /** Item IDs of consumables that can be crafted at this town's Crafting Station */
+  craftableConsumables: string[]
+  /** Gem IDs that can be socketed at this town's Crafting Station */
+  craftableGems: string[]
+}
+
+export type OverworldNodeDef = DungeonNodeDef | TownNodeDef
 
 // ─── OverworldMapDef ─────────────────────────────────────────────────────────
 // Shape stored in the `data` jsonb column of the overworld_maps table.

@@ -1,5 +1,5 @@
 import type { EquipmentSlot } from './save'
-import type { PassiveModifier } from './ability'
+import type { DamageType, PassiveModifier } from './ability'
 
 // ─── Rarity ───────────────────────────────────────────────────────────────────
 
@@ -9,14 +9,25 @@ export type ItemRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' |
 
 export interface EquipmentDef {
   type: 'equipment'
+  description: string
   iconId: string | null
   imageId: string | null
   rarity: ItemRarity
   slot: EquipmentSlot
+  /**
+   * Damage type dealt by this item's basic attack. Only meaningful for slot: 'weapon'.
+   * Abilities with damageType: 'weapon' resolve to this value at runtime.
+   * Unarmed fallback (no weapon equipped): 'blunt' — to be implemented in the game client.
+   */
+  damageType?: DamageType
   /** Number of gem enhancement slots on this item */
   enhancementSlots: number
   modifiers: PassiveModifier[]
-  /** Unique ability IDs granted while this item is equipped; bypasses class progression */
+  /**
+   * Ability IDs granted while this item is equipped; bypasses class progression.
+   * Only player- or any-scoped abilities should be referenced here.
+   * Enemy-scoped abilities are not enforced at write time but will misbehave at runtime.
+   */
   abilityIds: string[]
 }
 
@@ -30,25 +41,40 @@ export type ConsumableEffect =
 
 export interface ConsumableDef {
   type: 'consumable'
+  description: string
   iconId: string | null
   imageId: string | null
   rarity: ItemRarity
-  /** 1–2 effects (restore HP, restore AP, or both) */
   effects: ConsumableEffect[]
+  /** Material required to craft this consumable at a town Crafting Station */
+  materialCost: {
+    materialId: string
+    quantity: number
+  }
 }
 
 // ─── Quest item ───────────────────────────────────────────────────────────────
 // Cannot be destroyed by players. Consumed only by game events (e.g. class promotion).
-// id and name from the DB record are sufficient — no additional data payload.
 
 export interface QuestItemDef {
   type: 'quest'
+  description: string
   iconId: string | null
   imageId: string | null
+}
+
+// ─── Material ─────────────────────────────────────────────────────────────────
+// Crafting ingredient dropped by monsters. Not equippable, not consumable in battle.
+// All materials share a universal stack cap of INVENTORY_LIMITS.MATERIAL_STACK (999).
+
+export interface MaterialDef {
+  type: 'material'
+  description: string
+  iconId: string | null
 }
 
 // ─── ItemDef ──────────────────────────────────────────────────────────────────
 // Shape stored in the `data` jsonb column of the items table.
 // Discriminated on `type`. Read-only during gameplay; editable via admin console.
 
-export type ItemDef = EquipmentDef | ConsumableDef | QuestItemDef
+export type ItemDef = EquipmentDef | ConsumableDef | QuestItemDef | MaterialDef

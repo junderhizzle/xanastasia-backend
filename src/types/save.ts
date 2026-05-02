@@ -23,7 +23,11 @@ export interface AffectState {
 
 export interface EquipmentEntry {
   itemId: string
-  /** Gem IDs socketed into each enhancement slot. null = slot is empty */
+  /**
+   * Gem IDs socketed into each enhancement slot. null = slot is empty.
+   * Length must equal the item definition's enhancementSlots value.
+   * Initialize as Array(enhancementSlots).fill(null) when equipping.
+   */
   socketedGemIds: (string | null)[]
 }
 

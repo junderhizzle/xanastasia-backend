@@ -17,6 +17,14 @@ function makeEntityRoutes(table: GameDataTable): FastifyPluginAsync {
         .where(eq(table.active, true))
     })
 
+    // GET /all  — all active records with full data (used by game startup fetch)
+    app.get('/all', async () => {
+      return db
+        .select()
+        .from(table as PgTable)
+        .where(eq(table.active, true))
+    })
+
     // GET /:id  — full record
     app.get('/:id', async (request, reply) => {
       const { id } = request.params as { id: string }

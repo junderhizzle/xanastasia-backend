@@ -31,12 +31,17 @@ export type TargetType =
 
 export type DamageType = 'sharp' | 'blunt' | 'holy' | 'unholy' | 'poison' | 'fire' | 'ice'
 
+// 'weapon' is a meta-type used only in ability effect definitions.
+// The engine resolves it to the acting character's equipped weapon damageType before resistance lookup.
+// Unarmed fallback (no weapon equipped): 'blunt' — to be implemented in the game client.
+export type ResolvableDamageType = DamageType | 'weapon'
+
 // ─── Effects ──────────────────────────────────────────────────────────────────
 // formula: expression string evaluated by the game engine (e.g. "brawn * 2 + 10")
 // Valid variables: vitality, brawn, arcana, piety, cunning, speed, primaryStat
 
 export type AbilityEffect =
-  | { kind: 'damage';        formula: string; damageType: DamageType }
+  | { kind: 'damage';        formula: string; damageType: ResolvableDamageType }
   | { kind: 'heal';          formula: string }
   | { kind: 'restore_ap';    formula: string }
   | { kind: 'apply_affect';  affectId: string; duration: number | null }
