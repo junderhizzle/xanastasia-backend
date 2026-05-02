@@ -12,6 +12,10 @@ export type UnlockCondition =
 // ─── Shared base ─────────────────────────────────────────────────────────────
 
 interface OverworldNodeBase {
+  /** Canvas x position (pixels, relative to 1280×720 game canvas) */
+  x: number
+  /** Canvas y position (pixels, relative to 1280×720 game canvas) */
+  y: number
   /** When true, the node is invisible on the map until all unlockConditions are satisfied */
   hidden: boolean
   unlockConditions: UnlockCondition[]
@@ -47,5 +51,7 @@ export interface OverworldEdge {
 }
 
 export interface OverworldMapDef {
+  /** The node ID where the player begins a new game on this map */
+  startNodeId: string
   edges: OverworldEdge[]
 }
