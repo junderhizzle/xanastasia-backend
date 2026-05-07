@@ -45,7 +45,7 @@ await app.register(session, {
     maxAge: 60 * 60 * 24 * 7, // 7 days
   },
 })
-await app.register(multipart)
+await app.register(multipart, { limits: { fileSize: 10 * 1024 * 1024 } })
 
 app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
   if (!body || body.length === 0) { done(null, {}); return }

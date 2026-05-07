@@ -126,7 +126,7 @@
     /* ── Form ───────────────────────────────────────── */
     .field { margin-bottom: 1rem; }
     .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
-    input[type="text"], input[type="password"], textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font: inherit; font-size: 0.9rem; padding: 0.5rem 0.65rem; transition: border-color 0.15s; }
+    input[type="text"], input[type="password"], input[type="number"], textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font: inherit; font-size: 0.9rem; padding: 0.5rem 0.65rem; transition: border-color 0.15s; }
     input:focus, textarea:focus { outline: none; border-color: var(--accent); }
     input:disabled { opacity: 0.55; }
     textarea { resize: vertical; font-family: 'Cascadia Code', 'Fira Mono', monospace; font-size: 0.8rem; }
@@ -255,6 +255,9 @@
           <button class="chip" data-type="class_sprite">Class Sprite</button>
           <button class="chip" data-type="class_portrait">Portrait</button>
           <button class="chip" data-type="enemy">Enemy</button>
+          <button class="chip" data-type="dungeon">Dungeon</button>
+          <button class="chip" data-type="town">Town</button>
+          <button class="chip" data-type="background">Background</button>
         </div>
       </div>
       <div class="asset-grid" id="asset-grid"></div>
@@ -460,9 +463,22 @@
         </div>
       </div>
       <div class="field" id="f-ow-dungeon-row">
-        <label for="f-ow-dungeonid">Dungeon ID</label>
-        <input id="f-ow-dungeonid" type="text" placeholder="e.g. cave_dungeon">
+        <label for="f-ow-dungeonid">Dungeon</label>
+        <select id="f-ow-dungeonid">
+          <option value="">— select dungeon —</option>
+        </select>
       </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+        <div class="field">
+          <label for="f-ow-x">X <small style="color:var(--muted)">(0–1280 px)</small></label>
+          <input id="f-ow-x" type="number" min="0" max="1280" step="1" value="0">
+        </div>
+        <div class="field">
+          <label for="f-ow-y">Y <small style="color:var(--muted)">(0–720 px)</small></label>
+          <input id="f-ow-y" type="number" min="0" max="720" step="1" value="0">
+        </div>
+      </div>
+      <div id="f-ow-image-row"></div>
       <div class="field">
         <label for="f-ow-unlock-msg">Unlock Message <small style="color:var(--muted)">(shown when node first appears — leave blank for none)</small></label>
         <input id="f-ow-unlock-msg" type="text">
@@ -476,6 +492,14 @@
 
     <!-- Overworld map editor section -->
     <div id="f-overworld-map-section" hidden>
+      <div class="field">
+        <label>Start Node <small style="color:var(--muted)">(where the player spawns)</small></label>
+        <div class="asset-assign-row">
+          <button class="btn-ghost btn-sm" id="f-owm-startnode-btn">Select Node</button>
+          <span id="f-owm-startnode-label" style="font-size:0.8rem;color:var(--muted)"></span>
+          <button class="btn-ghost btn-sm" id="f-owm-startnode-clear" style="color:var(--muted)" hidden>Clear</button>
+        </div>
+      </div>
       <div class="sub-section">
         <div class="sub-section-label">Edges <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(undirected — A ↔ B is one edge)</small></div>
         <div id="f-owm-edge-list"></div>
@@ -510,6 +534,9 @@
         <button class="chip" data-type="class_sprite">Class Sprite</button>
         <button class="chip" data-type="class_portrait">Portrait</button>
         <button class="chip" data-type="enemy">Enemy</button>
+        <button class="chip" data-type="dungeon">Dungeon</button>
+        <button class="chip" data-type="town">Town</button>
+        <button class="chip" data-type="background">Background</button>
       </div>
     </div>
     <div class="field">
@@ -675,12 +702,15 @@
         unlockConditions: [],
         unlockMessage: null,
         dungeonId: null,
+        x: 0,
+        y: 0,
+        imageId: null,
       },
     },
     'overworld-maps': {
       label: 'Overworld Maps', singular: 'Overworld Map',
-      assetFields: [],
-      defaultData: { edges: [] },
+      assetFields: [{ key: 'backgroundId', label: 'Background', type: 'background' }],
+      defaultData: { startNodeId: null, edges: [], backgroundId: null },
     },
   }
 
@@ -708,6 +738,9 @@
   let enemyPickerCallback = null
   let allEnemiesCache     = []
 
+  // dungeon selector cache
+  let allDungeonsCache = []
+
   // dungeon editor state
   let editingDungeonNodes = []
 
@@ -716,6 +749,7 @@
 
   // overworld map editor state
   let editingOWEdges = []
+  let owmStartNodeId = null
 
   // overworld node picker state
   let nodePickerCallback = null
@@ -908,6 +942,7 @@
     editingDungeonNodes = []
     editingOWUnlockConditions = []
     editingOWEdges = []
+    owmStartNodeId = null
     modalTitle.textContent = `New ${singular}`
     fId.value = ''; fId.disabled = false
     fName.value = ''
@@ -928,7 +963,7 @@
     } else if (currentKey === 'dungeons') {
       renderDungeonSection(defaultData)
     } else if (currentKey === 'overworld-nodes') {
-      renderOWSection(defaultData)
+      await renderOWSection(defaultData)
     } else if (currentKey === 'overworld-maps') {
       renderOWMapSection(defaultData)
     } else {
@@ -957,6 +992,12 @@
       for (const f of assetFields) {
         editingAssets[f.key] = record.data?.[f.key] ?? null
       }
+      if (currentKey === 'overworld-nodes') {
+        editingAssets['imageId'] = record.data?.imageId ?? null
+      }
+      if (currentKey === 'overworld-maps') {
+        owmStartNodeId = record.data?.startNodeId ?? null
+      }
 
       modalTitle.textContent = `Edit — ${record.name}`
       fId.value = record.id; fId.disabled = true
@@ -978,7 +1019,7 @@
       } else if (currentKey === 'dungeons') {
         renderDungeonSection(record.data ?? {})
       } else if (currentKey === 'overworld-nodes') {
-        renderOWSection(record.data ?? {})
+        await renderOWSection(record.data ?? {})
       } else if (currentKey === 'overworld-maps') {
         renderOWMapSection(record.data ?? {})
       } else {
@@ -986,6 +1027,7 @@
       }
 
       const assetIds = assetFields.map(f => editingAssets[f.key]).filter(Boolean)
+      if (currentKey === 'overworld-nodes' && editingAssets['imageId']) assetIds.push(editingAssets['imageId'])
       if (assetIds.length) await ensureAssetsInCache(assetIds)
       renderAssetFields()
       overlay.hidden = false; fName.focus()
@@ -1092,11 +1134,18 @@
         unlockConditions: [...editingOWUnlockConditions],
         unlockMessage: document.getElementById('f-ow-unlock-msg').value.trim() || null,
         dungeonId: nodeType === 'dungeon' ? (document.getElementById('f-ow-dungeonid').value.trim() || null) : null,
+        x: Number(document.getElementById('f-ow-x').value) || 0,
+        y: Number(document.getElementById('f-ow-y').value) || 0,
+        imageId: editingAssets['imageId'] ?? null,
       }
     } else if (currentKey === 'overworld-maps') {
       const invalid = editingOWEdges.some(e => !e.from || !e.to)
       if (invalid) { showAlert(modalAlert, 'All edges must have both nodes selected', 'error'); return }
-      parsedData = { edges: editingOWEdges.map(e => ({ from: e.from, to: e.to })) }
+      parsedData = {
+        startNodeId: owmStartNodeId ?? null,
+        edges: editingOWEdges.map(e => ({ from: e.from, to: e.to })),
+        backgroundId: editingAssets['backgroundId'] ?? null,
+      }
     } else {
       try { parsedData = JSON.parse(fData.value) }
       catch { showAlert(modalAlert, 'Data field is not valid JSON', 'error'); return }
@@ -1124,9 +1173,10 @@
         if (!res.ok) { const err = await res.json().catch(() => ({})); showAlert(modalAlert, err.error ?? 'Update failed', 'error'); return }
       }
       overlay.hidden = true
-      if (currentKey === 'abilities')      allAbilitiesCache = []
-      if (currentKey === 'enemies')        allEnemiesCache   = []
-      if (currentKey === 'overworld-nodes') allOWNodesCache  = []
+      if (currentKey === 'abilities')       allAbilitiesCache = []
+      if (currentKey === 'enemies')         allEnemiesCache   = []
+      if (currentKey === 'dungeons')        allDungeonsCache  = []
+      if (currentKey === 'overworld-nodes') allOWNodesCache   = []
       await loadRows()
       showAlert(cmsAlert, editingId ? `${singular} updated.` : `${singular} created.`, 'ok')
     } catch { showAlert(modalAlert, 'Network error', 'error') }
@@ -1476,6 +1526,7 @@
     editingAssets[key] = null
     pickerOverlay.hidden = true
     renderAssetFields()
+    if (currentKey === 'overworld-nodes') renderOWImageField()
   })
 
   pickerSelectBtn.addEventListener('click', () => {
@@ -1483,6 +1534,7 @@
     editingAssets[key] = pickerSelected
     pickerOverlay.hidden = true
     renderAssetFields()
+    if (currentKey === 'overworld-nodes') renderOWImageField()
   })
 
   // ── tbody event delegation ─────────────────────────────
@@ -1986,9 +2038,40 @@
 
   // ── Overworld map editor ───────────────────────────────
   function renderOWMapSection(data) {
+    owmStartNodeId = data.startNodeId ?? null
     editingOWEdges = [...(data.edges ?? [])]
+    renderOWStartNodeDisplay()
     renderOWEdgeList()
   }
+
+  function renderOWStartNodeDisplay() {
+    const label   = document.getElementById('f-owm-startnode-label')
+    const clearBtn = document.getElementById('f-owm-startnode-clear')
+    const pickBtn  = document.getElementById('f-owm-startnode-btn')
+    if (!owmStartNodeId) {
+      label.textContent = ''
+      clearBtn.hidden = true
+      pickBtn.textContent = 'Select Node'
+    } else {
+      const node = allOWNodesCache.find(n => n.id === owmStartNodeId)
+      label.textContent = node ? node.name : owmStartNodeId
+      clearBtn.hidden = false
+      pickBtn.textContent = 'Change'
+    }
+  }
+
+  document.getElementById('f-owm-startnode-btn').addEventListener('click', () => {
+    openNodePicker(nodeId => {
+      if (!nodeId) return
+      owmStartNodeId = nodeId
+      renderOWStartNodeDisplay()
+    })
+  })
+
+  document.getElementById('f-owm-startnode-clear').addEventListener('click', () => {
+    owmStartNodeId = null
+    renderOWStartNodeDisplay()
+  })
 
   function renderOWEdgeList() {
     const list = document.getElementById('f-owm-edge-list')
@@ -2084,20 +2167,70 @@
   // ── Overworld node editor ──────────────────────────────
   const UNLOCK_CONDITION_TYPES = ['dungeon_cleared', 'quest_complete', 'quest_available']
 
-  function renderOWSection(data) {
+  async function loadDungeonsCache() {
+    if (allDungeonsCache.length) return
+    try {
+      const res = await fetch(`${API}/admin/data/dungeons`, { credentials: 'include' })
+      if (res.ok) allDungeonsCache = await res.json()
+    } catch { /* ignore */ }
+  }
+
+  function populateDungeonSelect(selEl, selectedId) {
+    selEl.innerHTML = '<option value="">— select dungeon —</option>' +
+      allDungeonsCache.map(d =>
+        `<option value="${esc(d.id)}"${d.id === selectedId ? ' selected' : ''}>${esc(d.name)} <span style="color:var(--muted)">(${esc(d.id)})</span></option>`
+      ).join('')
+  }
+
+  async function renderOWSection(data) {
+    await loadDungeonsCache()
     const nodeType = data.nodeType ?? 'dungeon'
-    document.getElementById('f-ow-nodetype').value    = nodeType
-    document.getElementById('f-ow-hidden').checked    = data.hidden ?? false
-    document.getElementById('f-ow-dungeonid').value   = data.dungeonId ?? ''
-    document.getElementById('f-ow-unlock-msg').value  = data.unlockMessage ?? ''
+    document.getElementById('f-ow-nodetype').value     = nodeType
+    document.getElementById('f-ow-hidden').checked     = data.hidden ?? false
+    document.getElementById('f-ow-unlock-msg').value   = data.unlockMessage ?? ''
     document.getElementById('f-ow-dungeon-row').hidden = nodeType !== 'dungeon'
+    document.getElementById('f-ow-x').value = data.x ?? 0
+    document.getElementById('f-ow-y').value = data.y ?? 0
+    populateDungeonSelect(document.getElementById('f-ow-dungeonid'), data.dungeonId ?? null)
     editingOWUnlockConditions = [...(data.unlockConditions ?? [])]
     renderOWUnlockConditionList()
+    renderOWImageField()
   }
 
   document.getElementById('f-ow-nodetype').addEventListener('change', e => {
     document.getElementById('f-ow-dungeon-row').hidden = e.target.value !== 'dungeon'
+    renderOWImageField()
   })
+
+  function renderOWImageField() {
+    const container = document.getElementById('f-ow-image-row')
+    if (!container) return
+    const nodeType = document.getElementById('f-ow-nodetype').value
+    if (nodeType !== 'dungeon' && nodeType !== 'town') { container.innerHTML = ''; return }
+    const assetType = nodeType === 'dungeon' ? 'dungeon' : 'town'
+    const label     = nodeType === 'dungeon' ? 'Icon (32×32 display)' : 'Icon (64×64 display)'
+    const assetId   = editingAssets['imageId'] ?? null
+    const asset     = assetId ? assetCache[assetId] : null
+    container.innerHTML = `
+      <div class="field">
+        <label>${esc(label)}</label>
+        <div class="asset-assign-row">
+          ${asset
+            ? `<img class="asset-preview-thumb" src="${esc(asset.url)}" alt="">`
+            : `<div class="asset-preview-placeholder">🖼</div>`}
+          <button class="btn-ghost btn-sm" data-asset-key="imageId" data-asset-type="${esc(assetType)}" onclick="openPicker(this)">
+            ${assetId ? 'Change' : 'Assign'}
+          </button>
+          ${assetId ? `<button class="btn-ghost btn-sm" style="color:var(--muted)" onclick="clearOWImageAsset()">Clear</button>` : ''}
+          ${assetId ? `<span style="font-size:0.75rem;color:var(--muted)">${esc(assetId)}</span>` : ''}
+        </div>
+      </div>`
+  }
+
+  function clearOWImageAsset() {
+    editingAssets['imageId'] = null
+    renderOWImageField()
+  }
 
   function renderOWUnlockConditionList() {
     const list = document.getElementById('f-ow-cond-list')
@@ -2108,8 +2241,11 @@
         `<option value="${t}"${t === cond.type ? ' selected' : ''}>${t.replace(/_/g, ' ')}</option>`
       ).join('')
       const idField = cond.type === 'dungeon_cleared'
-        ? `<input type="text" value="${esc(cond.dungeonId ?? '')}" data-owci="${i}" data-owcf="dungeonId" placeholder="Dungeon ID" style="flex:2">`
-        : `<input type="text" value="${esc(cond.questId ?? '')}"   data-owci="${i}" data-owcf="questId"   placeholder="Quest ID"   style="flex:2">`
+        ? `<select data-owci="${i}" data-owcf="dungeonId" style="flex:2">
+            <option value="">— select dungeon —</option>
+            ${allDungeonsCache.map(d => `<option value="${esc(d.id)}"${d.id === cond.dungeonId ? ' selected' : ''}>${esc(d.name)} (${esc(d.id)})</option>`).join('')}
+           </select>`
+        : `<input type="text" value="${esc(cond.questId ?? '')}" data-owci="${i}" data-owcf="questId" placeholder="Quest ID" style="flex:2">`
       const row = document.createElement('div')
       row.className = 'ow-cond-row'
       row.innerHTML = `

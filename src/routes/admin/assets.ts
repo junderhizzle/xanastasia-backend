@@ -11,12 +11,12 @@ import { uploadToR2, deleteFromR2, getAssetUrl } from '../../lib/r2'
 import { ASSET_DIMENSIONS } from '../../lib/assetDimensions'
 import type { AssetType } from '../../db/schema/assets'
 
-const ALLOWED_TYPES: AssetType[] = ['item_icon', 'item_image', 'class_sprite', 'class_portrait', 'enemy']
+const ALLOWED_TYPES: AssetType[] = ['item_icon', 'item_image', 'class_sprite', 'class_portrait', 'enemy', 'town', 'dungeon', 'background']
 const ALLOWED_MIME  = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
 const MAX_BYTES     = 10 * 1024 * 1024 // 10 MB
 
 const listQuery = z.object({
-  type:   z.enum(['item_icon', 'item_image', 'class_sprite', 'class_portrait', 'enemy']).optional(),
+  type:   z.enum(['item_icon', 'item_image', 'class_sprite', 'class_portrait', 'enemy', 'town', 'dungeon', 'background']).optional(),
   tags:   z.string().optional(), // comma-separated
   search: z.string().optional(),
   limit:  z.coerce.number().int().min(1).max(200).default(100),
@@ -90,6 +90,7 @@ const adminAssetsRoutes: FastifyPluginAsync = async (app) => {
     for await (const chunk of data.file) {
       size += chunk.length
       if (size > MAX_BYTES) {
+        data.file.resume()
         return reply.code(413).send(apiError('File exceeds 10 MB limit', 'PAYLOAD_TOO_LARGE'))
       }
       chunks.push(chunk)
