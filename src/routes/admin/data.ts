@@ -3,11 +3,11 @@ import { eq } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import { db } from '../../db/index'
-import { enemies, abilities, items, classes, gems, dungeons, overworldNodes, overworldMaps } from '../../db/schema/game-data'
+import { enemies, abilities, affects, items, classes, gems, dungeons, overworldNodes, overworldMaps, npcs, quests } from '../../db/schema/game-data'
 import { requireAdminAuth } from '../../lib/session'
 import { apiError } from '../../lib/errors'
 
-type GameDataTable = typeof enemies | typeof abilities | typeof items | typeof classes | typeof gems | typeof dungeons | typeof overworldNodes | typeof overworldMaps
+type GameDataTable = typeof enemies | typeof abilities | typeof affects | typeof items | typeof classes | typeof gems | typeof dungeons | typeof overworldNodes | typeof overworldMaps | typeof npcs | typeof quests
 
 const createBody = z.object({
   id: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/, 'ID may only contain lowercase letters, numbers, and underscores'),
@@ -116,12 +116,15 @@ const adminDataRoutes: FastifyPluginAsync = async (app) => {
 
   await app.register(makeAdminEntityRoutes(enemies), { prefix: '/enemies' })
   await app.register(makeAdminEntityRoutes(abilities), { prefix: '/abilities' })
+  await app.register(makeAdminEntityRoutes(affects), { prefix: '/affects' })
   await app.register(makeAdminEntityRoutes(items), { prefix: '/items' })
   await app.register(makeAdminEntityRoutes(classes), { prefix: '/classes' })
   await app.register(makeAdminEntityRoutes(gems), { prefix: '/gems' })
   await app.register(makeAdminEntityRoutes(dungeons), { prefix: '/dungeons' })
   await app.register(makeAdminEntityRoutes(overworldNodes), { prefix: '/overworld-nodes' })
   await app.register(makeAdminEntityRoutes(overworldMaps),  { prefix: '/overworld-maps' })
+  await app.register(makeAdminEntityRoutes(npcs),           { prefix: '/npcs' })
+  await app.register(makeAdminEntityRoutes(quests),         { prefix: '/quests' })
 }
 
 export default adminDataRoutes

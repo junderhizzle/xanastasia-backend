@@ -208,6 +208,7 @@
       <div class="sidebar-section">Game Data</div>
       <button class="sidebar-item" data-section="entity" data-entity="enemies">Enemies</button>
       <button class="sidebar-item" data-section="entity" data-entity="abilities">Abilities</button>
+      <button class="sidebar-item" data-section="entity" data-entity="affects">Affects</button>
       <button class="sidebar-item" data-section="entity" data-entity="items">Items</button>
       <button class="sidebar-item" data-section="entity" data-entity="classes">Classes</button>
       <button class="sidebar-item" data-section="entity" data-entity="gems">Gems</button>
@@ -215,6 +216,9 @@
       <button class="sidebar-item" data-section="entity" data-entity="dungeons">Dungeons</button>
       <button class="sidebar-item" data-section="entity" data-entity="overworld-nodes">Overworld Nodes</button>
       <button class="sidebar-item" data-section="entity" data-entity="overworld-maps">Overworld Map</button>
+      <div class="sidebar-section" style="margin-top:0.5rem">Towns</div>
+      <button class="sidebar-item" data-section="entity" data-entity="npcs">NPCs</button>
+      <button class="sidebar-item" data-section="entity" data-entity="quests">Quests</button>
       <div class="sidebar-section" style="margin-top:0.5rem">Assets</div>
       <button class="sidebar-item" data-section="assets">Library</button>
     </nav>
@@ -468,6 +472,17 @@
           <option value="">— select dungeon —</option>
         </select>
       </div>
+      <div id="f-ow-town-row" hidden>
+        <div class="field">
+          <label for="f-ow-townid">Town ID <small style="color:var(--muted)">(references a TownDef in client config)</small></label>
+          <input id="f-ow-townid" type="text" placeholder="e.g. cinderfell_hamlet">
+        </div>
+        <div class="sub-section">
+          <div class="sub-section-label">NPCs <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(present at this town)</small></div>
+          <div id="f-ow-npc-list"></div>
+          <button class="btn-ghost btn-sm" id="f-ow-add-npc" style="margin-top:0.35rem">+ Add NPC</button>
+        </div>
+      </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
         <div class="field">
           <label for="f-ow-x">X <small style="color:var(--muted)">(0–1280 px)</small></label>
@@ -490,8 +505,166 @@
       </div>
     </div>
 
+    <!-- Item editor section -->
+    <div id="f-item-section" hidden>
+      <div class="field">
+        <label>Type</label>
+        <div class="type-chips" id="f-it-type-chips" style="gap:0.4rem">
+          <button class="chip active" data-itype="equipment">Equipment</button>
+          <button class="chip" data-itype="consumable">Consumable</button>
+          <button class="chip" data-itype="quest">Quest Item</button>
+          <button class="chip" data-itype="material">Material</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-it-desc">Description</label>
+        <textarea id="f-it-desc" rows="2"></textarea>
+      </div>
+      <!-- rarity — equipment + consumable only -->
+      <div class="field" id="f-it-rarity-row">
+        <label for="f-it-rarity">Rarity</label>
+        <select id="f-it-rarity">
+          <option value="common">Common</option>
+          <option value="uncommon">Uncommon</option>
+          <option value="rare">Rare</option>
+          <option value="epic">Epic</option>
+          <option value="legendary">Legendary</option>
+          <option value="mythical">Mythical</option>
+        </select>
+      </div>
+      <!-- equipment-specific fields -->
+      <div id="f-it-equip-section">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem">
+          <div class="field">
+            <label for="f-it-slot">Slot</label>
+            <select id="f-it-slot">
+              <option value="head">Head</option>
+              <option value="necklace">Necklace</option>
+              <option value="cloak">Cloak</option>
+              <option value="arms">Arms</option>
+              <option value="hands">Hands</option>
+              <option value="body">Body</option>
+              <option value="waist">Waist</option>
+              <option value="legs">Legs</option>
+              <option value="feet">Feet</option>
+              <option value="weapon">Weapon</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-it-enh-slots">Enhancement Slots</label>
+            <input id="f-it-enh-slots" type="number" min="0" max="4" step="1" value="0">
+          </div>
+          <div class="field" id="f-it-damagetype-row" hidden>
+            <label for="f-it-damagetype">Damage Type <small style="color:var(--muted)">(basic attack)</small></label>
+            <select id="f-it-damagetype">
+              <option value="sharp">Sharp</option>
+              <option value="blunt">Blunt</option>
+              <option value="holy">Holy</option>
+              <option value="unholy">Unholy</option>
+              <option value="poison">Poison</option>
+              <option value="fire">Fire</option>
+              <option value="ice">Ice</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-it-modifiers">Modifiers <small style="color:var(--muted)">(JSON — StatModifier | ResistModifier | DamageModifier)</small></label>
+          <textarea id="f-it-modifiers" rows="4" placeholder='[{"stat":"brawn","value":5}]'></textarea>
+        </div>
+        <div class="field">
+          <label for="f-it-abilityids">Ability IDs <small style="color:var(--muted)">(JSON array)</small></label>
+          <textarea id="f-it-abilityids" rows="2" placeholder='[]'></textarea>
+        </div>
+      </div>
+      <!-- consumable-specific fields -->
+      <div id="f-it-consumable-section" hidden>
+        <div class="sub-section">
+          <div class="sub-section-label">Effects</div>
+          <div id="f-it-effect-list"></div>
+          <div style="display:flex;gap:0.35rem;margin-top:0.5rem">
+            <button class="btn-ghost btn-sm" data-it-addeffect="restore_hp">+ Restore HP</button>
+            <button class="btn-ghost btn-sm" data-it-addeffect="restore_ap">+ Restore AP</button>
+          </div>
+        </div>
+        <div class="sub-section">
+          <div class="sub-section-label">Crafting Cost <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(material + qty required at NPC)</small></div>
+          <div style="display:flex;align-items:center;gap:0.5rem">
+            <select id="f-it-mat-id" style="flex:2">
+              <option value="">— select material —</option>
+            </select>
+            <input id="f-it-mat-qty" type="number" min="1" max="999" value="1" placeholder="Qty" style="width:80px">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NPC editor section -->
+    <div id="f-npc-section" hidden>
+      <div class="field">
+        <label for="f-npc-greeting">Greeting</label>
+        <textarea id="f-npc-greeting" rows="2" placeholder="What the NPC says when approached"></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label">Quests Offered</div>
+        <div id="f-npc-quest-list"></div>
+        <button class="btn-ghost btn-sm" id="f-npc-add-quest" style="margin-top:0.35rem">+ Add Quest</button>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label">Craftable Items <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(consumables only; cost set on item)</small></div>
+        <div id="f-npc-craft-item-list"></div>
+        <button class="btn-ghost btn-sm" id="f-npc-add-craft-item" style="margin-top:0.35rem">+ Add Item</button>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label">Craftable Gems <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(socket into equipment; cost set on gem)</small></div>
+        <div id="f-npc-craft-gem-list"></div>
+        <button class="btn-ghost btn-sm" id="f-npc-add-craft-gem" style="margin-top:0.35rem">+ Add Gem</button>
+      </div>
+    </div>
+
+    <!-- Quest editor section -->
+    <div id="f-quest-section" hidden>
+      <div class="field">
+        <label for="f-q-givnpc">Giver NPC</label>
+        <select id="f-q-givnpc"><option value="">— select NPC —</option></select>
+      </div>
+      <div class="field">
+        <label for="f-q-desc">Description</label>
+        <textarea id="f-q-desc" rows="2"></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label">Objectives</div>
+        <div id="f-q-obj-list"></div>
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.5rem">
+          <button class="btn-ghost btn-sm" data-q-addobj="kill">+ Kill</button>
+          <button class="btn-ghost btn-sm" data-q-addobj="collect_item">+ Collect Item</button>
+          <button class="btn-ghost btn-sm" data-q-addobj="dungeon_cleared">+ Dungeon Cleared</button>
+        </div>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label">Rewards</div>
+        <div id="f-q-reward-list"></div>
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.5rem">
+          <button class="btn-ghost btn-sm" data-q-addreward="item">+ Item</button>
+          <button class="btn-ghost btn-sm" data-q-addreward="xp">+ XP</button>
+        </div>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label">Prerequisite Quests</div>
+        <div id="f-q-prereq-list"></div>
+        <button class="btn-ghost btn-sm" id="f-q-add-prereq" style="margin-top:0.35rem">+ Add Prerequisite</button>
+      </div>
+      <div class="field">
+        <label for="f-q-complete-dlg">Completion Dialogue</label>
+        <textarea id="f-q-complete-dlg" rows="2"></textarea>
+      </div>
+    </div>
+
     <!-- Overworld map editor section -->
     <div id="f-overworld-map-section" hidden>
+      <div class="field">
+        <label for="f-owm-order">Order <small style="color:var(--muted)">(1 = first map; higher = unlocked after previous map's terminal dungeon)</small></label>
+        <input type="number" id="f-owm-order" min="1" step="1" value="1" style="max-width:120px">
+      </div>
       <div class="field">
         <label>Start Node <small style="color:var(--muted)">(where the player spawns)</small></label>
         <div class="asset-assign-row">
@@ -660,13 +833,18 @@
       assetFields: [],
       defaultData: { type: 'active', scope: 'player', apCost: 3, target: 'single_enemy', rhythmNodes: 3, rhythmSpeed: 'medium', effects: [{ kind: 'damage', formula: 'brawn * 2', damageType: 'blunt' }] },
     },
+    affects: {
+      label: 'Affects', singular: 'Affect',
+      assetFields: [],
+      defaultData: { stackable: false, modifiers: [], tickEffect: null, onExpireEffect: null },
+    },
     items: {
       label: 'Items', singular: 'Item',
       assetFields: [
         { key: 'iconId',  label: 'Icon (inventory)',  type: 'item_icon' },
         { key: 'imageId', label: 'Image (detail view)', type: 'item_image' },
       ],
-      defaultData: { type: 'equipment', iconId: null, imageId: null, rarity: 'common', slot: 'weapon', enhancementSlots: 0, modifiers: [], abilityIds: [] },
+      defaultData: { type: 'equipment', description: '', iconId: null, imageId: null, rarity: 'common', slot: 'weapon', damageType: 'blunt', enhancementSlots: 0, modifiers: [], abilityIds: [] },
     },
     classes: {
       label: 'Classes', singular: 'Class',
@@ -701,16 +879,26 @@
         hidden: false,
         unlockConditions: [],
         unlockMessage: null,
-        dungeonId: null,
         x: 0,
         y: 0,
+        dungeonId: null,
         imageId: null,
       },
     },
     'overworld-maps': {
       label: 'Overworld Maps', singular: 'Overworld Map',
       assetFields: [{ key: 'backgroundId', label: 'Background', type: 'background' }],
-      defaultData: { startNodeId: null, edges: [], backgroundId: null },
+      defaultData: { startNodeId: null, edges: [], order: 1, backgroundId: null },
+    },
+    npcs: {
+      label: 'NPCs', singular: 'NPC',
+      assetFields: [{ key: 'portraitId', label: 'Portrait', type: 'class_portrait' }],
+      defaultData: { portraitId: null, greeting: '', questIds: [], craftableItems: [], craftableGems: [] },
+    },
+    quests: {
+      label: 'Quests', singular: 'Quest',
+      assetFields: [],
+      defaultData: { giverNpcId: '', description: '', objectives: [], rewards: [], prerequisiteQuestIds: [], completionDialogue: '' },
     },
   }
 
@@ -751,9 +939,32 @@
   let editingOWEdges = []
   let owmStartNodeId = null
 
+  // town node editor state
+  let editingTownNpcIds = []
+
+  // item editor state
+  let editingItemType    = 'equipment'
+  let editingItemEffects = []  // { kind, formula }[]
+
+  // npc editor state
+  let editingNpcQuestIds       = []
+  let editingNpcCraftableItems = []  // { id, requiredQuestId }
+  let editingNpcCraftableGems  = []  // { id, requiredQuestId }
+
+  // quest editor state
+  let editingQuestObjectives = []
+  let editingQuestRewards    = []
+  let editingQuestPrereqIds  = []
+
   // overworld node picker state
   let nodePickerCallback = null
   let allOWNodesCache    = []
+
+  // entity caches (loaded on first use, invalidated on save)
+  let allNpcsCache   = []
+  let allQuestsCache = []
+  let allItemsCache  = []
+  let allGemsCache   = []
 
   // picker state
   let pickerResolve   = null
@@ -921,14 +1132,17 @@
 
   function showHideModalSections() {
     document.getElementById('f-enemy-section').hidden    = currentKey !== 'enemies'
+    document.getElementById('f-item-section').hidden     = currentKey !== 'items'
     document.getElementById('f-class-section').hidden    = currentKey !== 'classes'
     document.getElementById('f-ability-section').hidden  = currentKey !== 'abilities'
     document.getElementById('f-dungeon-section').hidden       = currentKey !== 'dungeons'
     document.getElementById('f-overworld-section').hidden      = currentKey !== 'overworld-nodes'
     document.getElementById('f-overworld-map-section').hidden  = currentKey !== 'overworld-maps'
-    document.getElementById('f-data-field').hidden             = ['abilities', 'dungeons', 'overworld-nodes', 'overworld-maps'].includes(currentKey)
+    document.getElementById('f-npc-section').hidden            = currentKey !== 'npcs'
+    document.getElementById('f-quest-section').hidden          = currentKey !== 'quests'
+    document.getElementById('f-data-field').hidden             = ['abilities', 'items', 'dungeons', 'overworld-nodes', 'overworld-maps', 'npcs', 'quests'].includes(currentKey)
     // wide modal for entities with complex list builders
-    overlay.querySelector('.modal').classList.toggle('modal-wide', ['dungeons', 'overworld-nodes', 'overworld-maps'].includes(currentKey))
+    overlay.querySelector('.modal').classList.toggle('modal-wide', ['dungeons', 'overworld-nodes', 'overworld-maps', 'npcs', 'quests'].includes(currentKey))
   }
 
   async function openCreate() {
@@ -943,6 +1157,10 @@
     editingOWUnlockConditions = []
     editingOWEdges = []
     owmStartNodeId = null
+    editingItemType = 'equipment'; editingItemEffects = []
+    editingTownNpcIds = []
+    editingNpcQuestIds = []; editingNpcCraftableItems = []; editingNpcCraftableGems = []
+    editingQuestObjectives = []; editingQuestRewards = []; editingQuestPrereqIds = []
     modalTitle.textContent = `New ${singular}`
     fId.value = ''; fId.disabled = false
     fName.value = ''
@@ -960,12 +1178,18 @@
       renderEnemySection(defaultData)
       const { abilityIds: _a, imageId: _b, behaviorRole: _c, ...jsonPart } = defaultData
       fData.value = JSON.stringify(jsonPart, null, 2)
+    } else if (currentKey === 'items') {
+      await renderItemSection(defaultData)
     } else if (currentKey === 'dungeons') {
       renderDungeonSection(defaultData)
     } else if (currentKey === 'overworld-nodes') {
       await renderOWSection(defaultData)
     } else if (currentKey === 'overworld-maps') {
       renderOWMapSection(defaultData)
+    } else if (currentKey === 'npcs') {
+      await renderNpcSection(defaultData)
+    } else if (currentKey === 'quests') {
+      await renderQuestSection(defaultData)
     } else {
       fData.value = JSON.stringify(defaultData, null, 2)
     }
@@ -992,11 +1216,28 @@
       for (const f of assetFields) {
         editingAssets[f.key] = record.data?.[f.key] ?? null
       }
-      if (currentKey === 'overworld-nodes') {
+      if (currentKey === 'overworld-nodes' && record.data?.nodeType === 'dungeon') {
         editingAssets['imageId'] = record.data?.imageId ?? null
+      }
+      if (currentKey === 'items') {
+        editingItemType    = record.data?.type ?? 'equipment'
+        editingItemEffects = [...(record.data?.effects ?? [])]
       }
       if (currentKey === 'overworld-maps') {
         owmStartNodeId = record.data?.startNodeId ?? null
+      }
+      if (currentKey === 'overworld-nodes' && record.data?.nodeType === 'town') {
+        editingTownNpcIds = [...(record.data?.npcIds ?? [])]
+      }
+      if (currentKey === 'npcs') {
+        editingNpcQuestIds       = [...(record.data?.questIds ?? [])]
+        editingNpcCraftableItems = [...(record.data?.craftableItems ?? [])]
+        editingNpcCraftableGems  = [...(record.data?.craftableGems ?? [])]
+      }
+      if (currentKey === 'quests') {
+        editingQuestObjectives = [...(record.data?.objectives ?? [])]
+        editingQuestRewards    = [...(record.data?.rewards ?? [])]
+        editingQuestPrereqIds  = [...(record.data?.prerequisiteQuestIds ?? [])]
       }
 
       modalTitle.textContent = `Edit — ${record.name}`
@@ -1016,12 +1257,18 @@
         renderEnemySection(record.data ?? {})
         const { abilityIds: _a, imageId: _b, behaviorRole: _c, ...jsonPart } = record.data ?? {}
         fData.value = JSON.stringify(jsonPart, null, 2)
+      } else if (currentKey === 'items') {
+        await renderItemSection(record.data ?? {})
       } else if (currentKey === 'dungeons') {
         renderDungeonSection(record.data ?? {})
       } else if (currentKey === 'overworld-nodes') {
         await renderOWSection(record.data ?? {})
       } else if (currentKey === 'overworld-maps') {
         renderOWMapSection(record.data ?? {})
+      } else if (currentKey === 'npcs') {
+        await renderNpcSection(record.data ?? {})
+      } else if (currentKey === 'quests') {
+        await renderQuestSection(record.data ?? {})
       } else {
         fData.value = JSON.stringify(record.data, null, 2)
       }
@@ -1133,18 +1380,79 @@
         hidden: document.getElementById('f-ow-hidden').checked,
         unlockConditions: [...editingOWUnlockConditions],
         unlockMessage: document.getElementById('f-ow-unlock-msg').value.trim() || null,
-        dungeonId: nodeType === 'dungeon' ? (document.getElementById('f-ow-dungeonid').value.trim() || null) : null,
         x: Number(document.getElementById('f-ow-x').value) || 0,
         y: Number(document.getElementById('f-ow-y').value) || 0,
-        imageId: editingAssets['imageId'] ?? null,
+        ...(nodeType === 'dungeon' ? {
+          dungeonId: document.getElementById('f-ow-dungeonid').value.trim() || null,
+          imageId: editingAssets['imageId'] ?? null,
+        } : {}),
+        ...(nodeType === 'town' ? {
+          townId: document.getElementById('f-ow-townid').value.trim() || '',
+          npcIds: [...editingTownNpcIds],
+        } : {}),
       }
     } else if (currentKey === 'overworld-maps') {
       const invalid = editingOWEdges.some(e => !e.from || !e.to)
       if (invalid) { showAlert(modalAlert, 'All edges must have both nodes selected', 'error'); return }
+      const owmOrderVal = parseInt(document.getElementById('f-owm-order').value, 10)
+      if (!Number.isInteger(owmOrderVal) || owmOrderVal < 1) { showAlert(modalAlert, 'Order must be a positive integer', 'error'); return }
       parsedData = {
         startNodeId: owmStartNodeId ?? null,
         edges: editingOWEdges.map(e => ({ from: e.from, to: e.to })),
+        order: owmOrderVal,
         backgroundId: editingAssets['backgroundId'] ?? null,
+      }
+    } else if (currentKey === 'items') {
+      const itype = editingItemType
+      const desc  = document.getElementById('f-it-desc').value.trim()
+      const rarity = document.getElementById('f-it-rarity').value
+      if (itype === 'equipment') {
+        const slot = document.getElementById('f-it-slot').value
+        let modifiers = [], abilityIds = []
+        try { modifiers  = JSON.parse(document.getElementById('f-it-modifiers').value  || '[]') } catch { showAlert(modalAlert, 'Modifiers is not valid JSON', 'error'); return }
+        try { abilityIds = JSON.parse(document.getElementById('f-it-abilityids').value || '[]') } catch { showAlert(modalAlert, 'Ability IDs is not valid JSON', 'error'); return }
+        parsedData = {
+          type: 'equipment', description: desc,
+          iconId: editingAssets['iconId'] ?? null,
+          imageId: editingAssets['imageId'] ?? null,
+          rarity, slot,
+          enhancementSlots: parseInt(document.getElementById('f-it-enh-slots').value) || 0,
+          ...(slot === 'weapon' ? { damageType: document.getElementById('f-it-damagetype').value } : {}),
+          modifiers, abilityIds,
+        }
+      } else if (itype === 'consumable') {
+        const matId = document.getElementById('f-it-mat-id').value
+        if (!matId) { showAlert(modalAlert, 'Crafting cost requires a material', 'error'); return }
+        parsedData = {
+          type: 'consumable', description: desc,
+          iconId: editingAssets['iconId'] ?? null,
+          imageId: editingAssets['imageId'] ?? null,
+          rarity,
+          effects: editingItemEffects.map(e => ({ kind: e.kind, formula: e.formula })),
+          materialCost: { materialId: matId, quantity: parseInt(document.getElementById('f-it-mat-qty').value) || 1 },
+        }
+      } else if (itype === 'quest') {
+        parsedData = { type: 'quest', description: desc, iconId: editingAssets['iconId'] ?? null, imageId: editingAssets['imageId'] ?? null }
+      } else {
+        parsedData = { type: 'material', description: desc, iconId: editingAssets['iconId'] ?? null }
+      }
+    } else if (currentKey === 'npcs') {
+      parsedData = {
+        portraitId: editingAssets['portraitId'] ?? null,
+        greeting: document.getElementById('f-npc-greeting').value.trim(),
+        questIds: [...editingNpcQuestIds],
+        craftableItems: editingNpcCraftableItems.map(e => ({ id: e.id, requiredQuestId: e.requiredQuestId || null })),
+        craftableGems:  editingNpcCraftableGems.map(e =>  ({ id: e.id, requiredQuestId: e.requiredQuestId || null })),
+      }
+    } else if (currentKey === 'quests') {
+      if (!editingQuestObjectives.length) { showAlert(modalAlert, 'Quest must have at least one objective', 'error'); return }
+      parsedData = {
+        giverNpcId:          document.getElementById('f-q-givnpc').value,
+        description:         document.getElementById('f-q-desc').value.trim(),
+        objectives:          editingQuestObjectives.map(o => ({ ...o, count: o.count !== undefined ? Number(o.count) : undefined })),
+        rewards:             editingQuestRewards.map(r => r.kind === 'xp' ? { kind: 'xp', amount: Number(r.amount) } : { kind: 'item', itemId: r.itemId, quantity: Number(r.quantity) }),
+        prerequisiteQuestIds: [...editingQuestPrereqIds],
+        completionDialogue:  document.getElementById('f-q-complete-dlg').value.trim(),
       }
     } else {
       try { parsedData = JSON.parse(fData.value) }
@@ -1177,6 +1485,10 @@
       if (currentKey === 'enemies')         allEnemiesCache   = []
       if (currentKey === 'dungeons')        allDungeonsCache  = []
       if (currentKey === 'overworld-nodes') allOWNodesCache   = []
+      if (currentKey === 'npcs')            allNpcsCache      = []
+      if (currentKey === 'quests')          allQuestsCache    = []
+      if (currentKey === 'items')           allItemsCache     = []
+      if (currentKey === 'gems')            allGemsCache      = []
       await loadRows()
       showAlert(cmsAlert, editingId ? `${singular} updated.` : `${singular} created.`, 'ok')
     } catch { showAlert(modalAlert, 'Network error', 'error') }
@@ -2040,6 +2352,7 @@
   function renderOWMapSection(data) {
     owmStartNodeId = data.startNodeId ?? null
     editingOWEdges = [...(data.edges ?? [])]
+    document.getElementById('f-owm-order').value = data.order ?? 1
     renderOWStartNodeDisplay()
     renderOWEdgeList()
   }
@@ -2189,16 +2502,28 @@
     document.getElementById('f-ow-hidden').checked     = data.hidden ?? false
     document.getElementById('f-ow-unlock-msg').value   = data.unlockMessage ?? ''
     document.getElementById('f-ow-dungeon-row').hidden = nodeType !== 'dungeon'
+    document.getElementById('f-ow-town-row').hidden    = nodeType !== 'town'
+    document.getElementById('f-ow-townid').value       = data.townId ?? ''
     document.getElementById('f-ow-x').value = data.x ?? 0
     document.getElementById('f-ow-y').value = data.y ?? 0
     populateDungeonSelect(document.getElementById('f-ow-dungeonid'), data.dungeonId ?? null)
     editingOWUnlockConditions = [...(data.unlockConditions ?? [])]
+    editingTownNpcIds = [...(data.npcIds ?? [])]
     renderOWUnlockConditionList()
     renderOWImageField()
+    if (nodeType === 'town') {
+      await loadNpcsCache()
+      renderTownNpcList()
+    }
   }
 
-  document.getElementById('f-ow-nodetype').addEventListener('change', e => {
+  document.getElementById('f-ow-nodetype').addEventListener('change', async e => {
     document.getElementById('f-ow-dungeon-row').hidden = e.target.value !== 'dungeon'
+    document.getElementById('f-ow-town-row').hidden    = e.target.value !== 'town'
+    if (e.target.value === 'town') {
+      await loadNpcsCache()
+      renderTownNpcList()
+    }
     renderOWImageField()
   })
 
@@ -2206,9 +2531,9 @@
     const container = document.getElementById('f-ow-image-row')
     if (!container) return
     const nodeType = document.getElementById('f-ow-nodetype').value
-    if (nodeType !== 'dungeon' && nodeType !== 'town') { container.innerHTML = ''; return }
-    const assetType = nodeType === 'dungeon' ? 'dungeon' : 'town'
-    const label     = nodeType === 'dungeon' ? 'Icon (32×32 display)' : 'Icon (64×64 display)'
+    if (nodeType !== 'dungeon') { container.innerHTML = ''; return }
+    const assetType = 'dungeon'
+    const label     = 'Icon (32×32 display)'
     const assetId   = editingAssets['imageId'] ?? null
     const asset     = assetId ? assetCache[assetId] : null
     container.innerHTML = `
@@ -2445,6 +2770,418 @@
     if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') return
     const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value
     editingDungeonNodes[parseInt(ni)] = { ...editingDungeonNodes[parseInt(ni)], [nf]: val }
+  })
+
+  // ── Item editor ────────────────────────────────────────
+  async function renderItemSection(data) {
+    await loadItemsCache()
+    const type = data.type ?? 'equipment'
+    editingItemType    = type
+    editingItemEffects = [...(data.effects ?? [])]
+    // type chips
+    document.querySelectorAll('#f-it-type-chips .chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.itype === type)
+    })
+    document.getElementById('f-it-desc').value = data.description ?? ''
+    switchItemType(type, data)
+  }
+
+  function switchItemType(type, data = {}) {
+    editingItemType = type
+    const isEquip    = type === 'equipment'
+    const isConsume  = type === 'consumable'
+    document.getElementById('f-it-rarity-row').hidden       = !isEquip && !isConsume
+    document.getElementById('f-it-equip-section').hidden    = !isEquip
+    document.getElementById('f-it-consumable-section').hidden = !isConsume
+    if (isEquip) {
+      document.getElementById('f-it-rarity').value      = data.rarity ?? 'common'
+      document.getElementById('f-it-slot').value        = data.slot   ?? 'weapon'
+      document.getElementById('f-it-enh-slots').value   = data.enhancementSlots ?? 0
+      document.getElementById('f-it-damagetype').value  = data.damageType ?? 'blunt'
+      document.getElementById('f-it-damagetype-row').hidden = (data.slot ?? 'weapon') !== 'weapon'
+      document.getElementById('f-it-modifiers').value   = JSON.stringify(data.modifiers  ?? [], null, 2)
+      document.getElementById('f-it-abilityids').value  = JSON.stringify(data.abilityIds ?? [], null, 2)
+    }
+    if (isConsume) {
+      document.getElementById('f-it-rarity').value = data.rarity ?? 'common'
+      populateItemMatSelect(data.materialCost?.materialId ?? null)
+      document.getElementById('f-it-mat-qty').value = data.materialCost?.quantity ?? 1
+      renderItemEffectList()
+    }
+  }
+
+  function populateItemMatSelect(selectedId) {
+    const sel = document.getElementById('f-it-mat-id')
+    const materials = allItemsCache.filter(it => it.data?.type === 'material')
+    sel.innerHTML = `<option value="">— select material —</option>` +
+      materials.map(m => `<option value="${esc(m.id)}"${m.id === selectedId ? ' selected' : ''}>${esc(m.name)} (${esc(m.id)})</option>`).join('')
+  }
+
+  function renderItemEffectList() {
+    const list = document.getElementById('f-it-effect-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingItemEffects.length; i++) {
+      const ef = editingItemEffects[i]
+      const row = document.createElement('div')
+      row.className = 'ow-cond-row'
+      row.innerHTML = `
+        <span style="font-size:0.75rem;color:var(--muted);min-width:80px;flex-shrink:0">${esc(ef.kind)}</span>
+        <input type="text" value="${esc(ef.formula ?? '')}" data-efi="${i}" placeholder="e.g. vitality * 3 + 20" style="flex:1">
+        <button class="btn-danger btn-sm" data-action="remove-item-effect" data-i="${i}">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  // type chip clicks
+  document.getElementById('f-it-type-chips').addEventListener('click', e => {
+    const chip = e.target.closest('[data-itype]')
+    if (!chip) return
+    document.querySelectorAll('#f-it-type-chips .chip').forEach(c => c.classList.remove('active'))
+    chip.classList.add('active')
+    switchItemType(chip.dataset.itype)
+  })
+
+  // slot change → show/hide damage type
+  document.getElementById('f-it-slot').addEventListener('change', e => {
+    document.getElementById('f-it-damagetype-row').hidden = e.target.value !== 'weapon'
+  })
+
+  // add effect buttons
+  document.getElementById('f-it-consumable-section').addEventListener('click', e => {
+    const addBtn = e.target.closest('[data-it-addeffect]')
+    if (addBtn) {
+      editingItemEffects.push({ kind: addBtn.dataset.itAddeffect, formula: '' })
+      renderItemEffectList()
+      return
+    }
+    const btn = e.target.closest('[data-action="remove-item-effect"]')
+    if (btn) { editingItemEffects.splice(parseInt(btn.dataset.i), 1); renderItemEffectList() }
+  })
+
+  // formula input changes
+  document.getElementById('f-it-effect-list').addEventListener('input', e => {
+    const el = e.target.closest('[data-efi]')
+    if (el) editingItemEffects[parseInt(el.dataset.efi)].formula = el.value
+  })
+
+  // ── Cache loaders ──────────────────────────────────────
+  async function loadNpcsCache() {
+    if (allNpcsCache.length) return
+    const res = await fetch(`${API}/admin/data/npcs`, { credentials: 'include' })
+    if (res.ok) allNpcsCache = await res.json()
+  }
+  async function loadQuestsCache() {
+    if (allQuestsCache.length) return
+    const res = await fetch(`${API}/admin/data/quests`, { credentials: 'include' })
+    if (res.ok) allQuestsCache = await res.json()
+  }
+  async function loadItemsCache() {
+    if (allItemsCache.length) return
+    const res = await fetch(`${API}/admin/data/items`, { credentials: 'include' })
+    if (res.ok) allItemsCache = await res.json()
+  }
+  async function loadGemsCache() {
+    if (allGemsCache.length) return
+    const res = await fetch(`${API}/admin/data/gems`, { credentials: 'include' })
+    if (res.ok) allGemsCache = await res.json()
+  }
+  async function loadEnemiesCache() {
+    if (allEnemiesCache.length) return
+    const res = await fetch(`${API}/admin/data/enemies`, { credentials: 'include' })
+    if (res.ok) allEnemiesCache = await res.json()
+  }
+
+  // ── Town node NPC list ─────────────────────────────────
+  function renderTownNpcList() {
+    const list = document.getElementById('f-ow-npc-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingTownNpcIds.length; i++) {
+      const id = editingTownNpcIds[i]
+      const opts = allNpcsCache.map(n =>
+        `<option value="${esc(n.id)}"${n.id === id ? ' selected' : ''}>${esc(n.name)} (${esc(n.id)})</option>`
+      ).join('')
+      const row = document.createElement('div')
+      row.className = 'ow-cond-row'
+      row.innerHTML = `
+        <select data-townnpc="${i}" style="flex:1">
+          <option value="">— select NPC —</option>${opts}
+        </select>
+        <button class="btn-danger btn-sm" data-action="remove-town-npc" data-i="${i}">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  document.getElementById('f-ow-add-npc').addEventListener('click', () => {
+    editingTownNpcIds.push('')
+    renderTownNpcList()
+  })
+
+  document.getElementById('f-ow-npc-list').addEventListener('change', e => {
+    const sel = e.target.closest('[data-townnpc]')
+    if (sel) editingTownNpcIds[parseInt(sel.dataset.townnpc)] = sel.value
+  })
+
+  document.getElementById('f-ow-npc-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="remove-town-npc"]')
+    if (!btn) return
+    editingTownNpcIds.splice(parseInt(btn.dataset.i), 1)
+    renderTownNpcList()
+  })
+
+  // ── NPC editor ─────────────────────────────────────────
+  async function renderNpcSection(data) {
+    await Promise.all([loadQuestsCache(), loadItemsCache(), loadGemsCache()])
+    document.getElementById('f-npc-greeting').value = data.greeting ?? ''
+    editingNpcQuestIds       = [...(data.questIds ?? [])]
+    editingNpcCraftableItems = [...(data.craftableItems ?? [])]
+    editingNpcCraftableGems  = [...(data.craftableGems ?? [])]
+    renderNpcQuestList()
+    renderNpcCraftList('item')
+    renderNpcCraftList('gem')
+  }
+
+  function renderNpcQuestList() {
+    const list = document.getElementById('f-npc-quest-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingNpcQuestIds.length; i++) {
+      const id = editingNpcQuestIds[i]
+      const opts = allQuestsCache.map(q =>
+        `<option value="${esc(q.id)}"${q.id === id ? ' selected' : ''}>${esc(q.name)} (${esc(q.id)})</option>`
+      ).join('')
+      const row = document.createElement('div')
+      row.className = 'ow-cond-row'
+      row.innerHTML = `
+        <select data-npcq="${i}" style="flex:1">
+          <option value="">— select quest —</option>${opts}
+        </select>
+        <button class="btn-danger btn-sm" data-action="remove-npc-quest" data-i="${i}">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  function renderNpcCraftList(kind) {
+    const arr  = kind === 'item' ? editingNpcCraftableItems : editingNpcCraftableGems
+    const cache = kind === 'item' ? allItemsCache : allGemsCache
+    const list = document.getElementById(`f-npc-craft-${kind}-list`)
+    list.innerHTML = ''
+    for (let i = 0; i < arr.length; i++) {
+      const entry = arr[i]
+      const entryOpts = cache.map(e =>
+        `<option value="${esc(e.id)}"${e.id === entry.id ? ' selected' : ''}>${esc(e.name)} (${esc(e.id)})</option>`
+      ).join('')
+      const questOpts = allQuestsCache.map(q =>
+        `<option value="${esc(q.id)}"${q.id === entry.requiredQuestId ? ' selected' : ''}>${esc(q.name)}</option>`
+      ).join('')
+      const row = document.createElement('div')
+      row.className = 'ow-cond-row'
+      row.innerHTML = `
+        <select data-ncraft-kind="${kind}" data-ncraft-i="${i}" data-ncraft-f="id" style="flex:2">
+          <option value="">— select ${kind} —</option>${entryOpts}
+        </select>
+        <select data-ncraft-kind="${kind}" data-ncraft-i="${i}" data-ncraft-f="requiredQuestId" style="flex:2" title="Quest gate">
+          <option value="">No quest gate</option>${questOpts}
+        </select>
+        <button class="btn-danger btn-sm" data-action="remove-ncraft" data-ncraft-kind="${kind}" data-i="${i}">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  document.getElementById('f-npc-add-quest').addEventListener('click', () => {
+    editingNpcQuestIds.push('')
+    renderNpcQuestList()
+  })
+  document.getElementById('f-npc-add-craft-item').addEventListener('click', () => {
+    editingNpcCraftableItems.push({ id: '', requiredQuestId: null })
+    renderNpcCraftList('item')
+  })
+  document.getElementById('f-npc-add-craft-gem').addEventListener('click', () => {
+    editingNpcCraftableGems.push({ id: '', requiredQuestId: null })
+    renderNpcCraftList('gem')
+  })
+
+  document.getElementById('f-npc-section').addEventListener('change', e => {
+    const qSel = e.target.closest('[data-npcq]')
+    if (qSel) { editingNpcQuestIds[parseInt(qSel.dataset.npcq)] = qSel.value; return }
+    const cSel = e.target.closest('[data-ncraft-i]')
+    if (cSel) {
+      const idx   = parseInt(cSel.dataset.ncraftI)
+      const field = cSel.dataset.ncraftF
+      const ckind = cSel.dataset.ncraftKind
+      const arr   = ckind === 'item' ? editingNpcCraftableItems : editingNpcCraftableGems
+      arr[idx] = { ...arr[idx], [field]: cSel.value || null }
+    }
+  })
+
+  document.getElementById('f-npc-section').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]')
+    if (!btn) return
+    if (btn.dataset.action === 'remove-npc-quest') {
+      editingNpcQuestIds.splice(parseInt(btn.dataset.i), 1)
+      renderNpcQuestList()
+    } else if (btn.dataset.action === 'remove-ncraft') {
+      const kind = btn.dataset.ncraftKind
+      const arr = kind === 'item' ? editingNpcCraftableItems : editingNpcCraftableGems
+      arr.splice(parseInt(btn.dataset.i), 1)
+      renderNpcCraftList(kind)
+    }
+  })
+
+  // ── Quest editor ───────────────────────────────────────
+  async function renderQuestSection(data) {
+    await Promise.all([loadNpcsCache(), loadQuestsCache(), loadItemsCache(), loadDungeonsCache(), loadEnemiesCache()])
+    document.getElementById('f-q-desc').value        = data.description ?? ''
+    document.getElementById('f-q-complete-dlg').value = data.completionDialogue ?? ''
+    editingQuestObjectives = [...(data.objectives ?? [])]
+    editingQuestRewards    = [...(data.rewards ?? [])]
+    editingQuestPrereqIds  = [...(data.prerequisiteQuestIds ?? [])]
+    const npcSel = document.getElementById('f-q-givnpc')
+    npcSel.innerHTML = `<option value="">— select NPC —</option>` +
+      allNpcsCache.map(n => `<option value="${esc(n.id)}"${n.id === data.giverNpcId ? ' selected' : ''}>${esc(n.name)} (${esc(n.id)})</option>`).join('')
+    renderQuestObjList()
+    renderQuestRewardList()
+    renderQuestPrereqList()
+  }
+
+  function renderQuestObjList() {
+    const list = document.getElementById('f-q-obj-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingQuestObjectives.length; i++) {
+      const obj = editingQuestObjectives[i]
+      let fields = ''
+      if (obj.kind === 'kill') {
+        const opts = allEnemiesCache.map(e => `<option value="${esc(e.id)}"${e.id === obj.enemyId ? ' selected' : ''}>${esc(e.name)}</option>`).join('')
+        fields = `
+          <select data-qi="${i}" data-qf="enemyId" style="flex:2"><option value="">— enemy —</option>${opts}</select>
+          <input type="number" min="1" value="${esc(obj.count ?? 1)}" data-qi="${i}" data-qf="count" placeholder="Count" style="width:60px">
+          <input type="text" value="${esc(obj.label ?? '')}" data-qi="${i}" data-qf="label" placeholder="Label" style="flex:2">`
+      } else if (obj.kind === 'collect_item') {
+        const opts = allItemsCache.map(it => `<option value="${esc(it.id)}"${it.id === obj.itemId ? ' selected' : ''}>${esc(it.name)}</option>`).join('')
+        fields = `
+          <select data-qi="${i}" data-qf="itemId" style="flex:2"><option value="">— item —</option>${opts}</select>
+          <input type="number" min="1" value="${esc(obj.count ?? 1)}" data-qi="${i}" data-qf="count" placeholder="Count" style="width:60px">
+          <input type="text" value="${esc(obj.label ?? '')}" data-qi="${i}" data-qf="label" placeholder="Label" style="flex:2">`
+      } else if (obj.kind === 'dungeon_cleared') {
+        const opts = allDungeonsCache.map(d => `<option value="${esc(d.id)}"${d.id === obj.dungeonId ? ' selected' : ''}>${esc(d.name)}</option>`).join('')
+        fields = `
+          <select data-qi="${i}" data-qf="dungeonId" style="flex:2"><option value="">— dungeon —</option>${opts}</select>
+          <input type="text" value="${esc(obj.label ?? '')}" data-qi="${i}" data-qf="label" placeholder="Label" style="flex:2">`
+      }
+      const row = document.createElement('div')
+      row.className = 'ow-cond-row'
+      row.innerHTML = `
+        <span style="font-size:0.75rem;color:var(--muted);min-width:90px;flex-shrink:0">${esc(obj.kind)}</span>
+        ${fields}
+        <button class="btn-danger btn-sm" data-action="remove-q-obj" data-i="${i}" style="flex-shrink:0">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  function renderQuestRewardList() {
+    const list = document.getElementById('f-q-reward-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingQuestRewards.length; i++) {
+      const r = editingQuestRewards[i]
+      let fields = ''
+      if (r.kind === 'item') {
+        const opts = allItemsCache.map(it => `<option value="${esc(it.id)}"${it.id === r.itemId ? ' selected' : ''}>${esc(it.name)}</option>`).join('')
+        fields = `
+          <select data-ri="${i}" data-rf="itemId" style="flex:2"><option value="">— item —</option>${opts}</select>
+          <input type="number" min="1" value="${esc(r.quantity ?? 1)}" data-ri="${i}" data-rf="quantity" placeholder="Qty" style="width:60px">`
+      } else if (r.kind === 'xp') {
+        fields = `<input type="number" min="0" value="${esc(r.amount ?? 0)}" data-ri="${i}" data-rf="amount" placeholder="XP amount" style="flex:1">`
+      }
+      const row = document.createElement('div')
+      row.className = 'ow-cond-row'
+      row.innerHTML = `
+        <span style="font-size:0.75rem;color:var(--muted);min-width:40px;flex-shrink:0">${esc(r.kind)}</span>
+        ${fields}
+        <button class="btn-danger btn-sm" data-action="remove-q-reward" data-i="${i}" style="flex-shrink:0">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  function renderQuestPrereqList() {
+    const list = document.getElementById('f-q-prereq-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingQuestPrereqIds.length; i++) {
+      const id = editingQuestPrereqIds[i]
+      const opts = allQuestsCache.map(q =>
+        `<option value="${esc(q.id)}"${q.id === id ? ' selected' : ''}>${esc(q.name)} (${esc(q.id)})</option>`
+      ).join('')
+      const row = document.createElement('div')
+      row.className = 'ow-cond-row'
+      row.innerHTML = `
+        <select data-prereq="${i}" style="flex:1">
+          <option value="">— select quest —</option>${opts}
+        </select>
+        <button class="btn-danger btn-sm" data-action="remove-q-prereq" data-i="${i}">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  // add objective buttons
+  document.getElementById('f-quest-section').addEventListener('click', e => {
+    const addObj = e.target.closest('[data-q-addobj]')
+    if (addObj) {
+      const kind = addObj.dataset.qAddobj
+      const defaults = kind === 'kill'            ? { kind, enemyId: '', count: 1, label: '' }
+                     : kind === 'collect_item'    ? { kind, itemId: '',  count: 1, label: '' }
+                     :                              { kind, dungeonId: '',          label: '' }
+      editingQuestObjectives.push(defaults)
+      renderQuestObjList()
+      return
+    }
+    const addReward = e.target.closest('[data-q-addreward]')
+    if (addReward) {
+      const kind = addReward.dataset.qAddreward
+      editingQuestRewards.push(kind === 'xp' ? { kind, amount: 0 } : { kind, itemId: '', quantity: 1 })
+      renderQuestRewardList()
+      return
+    }
+    const btn = e.target.closest('[data-action]')
+    if (!btn) return
+    if (btn.dataset.action === 'remove-q-obj') {
+      editingQuestObjectives.splice(parseInt(btn.dataset.i), 1); renderQuestObjList()
+    } else if (btn.dataset.action === 'remove-q-reward') {
+      editingQuestRewards.splice(parseInt(btn.dataset.i), 1); renderQuestRewardList()
+    } else if (btn.dataset.action === 'remove-q-prereq') {
+      editingQuestPrereqIds.splice(parseInt(btn.dataset.i), 1); renderQuestPrereqList()
+    }
+  })
+
+  document.getElementById('f-q-add-prereq').addEventListener('click', () => {
+    editingQuestPrereqIds.push('')
+    renderQuestPrereqList()
+  })
+
+  // field changes in quest section
+  document.getElementById('f-quest-section').addEventListener('change', e => {
+    const prereqSel = e.target.closest('[data-prereq]')
+    if (prereqSel) { editingQuestPrereqIds[parseInt(prereqSel.dataset.prereq)] = prereqSel.value; return }
+    const objSel = e.target.closest('[data-qi]')
+    if (objSel) {
+      const idx = parseInt(objSel.dataset.qi)
+      editingQuestObjectives[idx] = { ...editingQuestObjectives[idx], [objSel.dataset.qf]: objSel.value }
+      return
+    }
+    const rewSel = e.target.closest('[data-ri]')
+    if (rewSel) {
+      const idx = parseInt(rewSel.dataset.ri)
+      editingQuestRewards[idx] = { ...editingQuestRewards[idx], [rewSel.dataset.rf]: rewSel.value }
+    }
+  })
+  document.getElementById('f-quest-section').addEventListener('input', e => {
+    const objEl = e.target.closest('[data-qi]')
+    if (objEl && e.target.tagName === 'INPUT') {
+      const idx = parseInt(objEl.dataset.qi)
+      editingQuestObjectives[idx] = { ...editingQuestObjectives[idx], [objEl.dataset.qf]: e.target.value }
+      return
+    }
+    const rewEl = e.target.closest('[data-ri]')
+    if (rewEl && e.target.tagName === 'INPUT') {
+      const idx = parseInt(rewEl.dataset.ri)
+      editingQuestRewards[idx] = { ...editingQuestRewards[idx], [rewEl.dataset.rf]: e.target.value }
+    }
   })
 
   // ── Helpers ────────────────────────────────────────────

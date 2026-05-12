@@ -2,10 +2,10 @@ import type { FastifyPluginAsync } from 'fastify'
 import { eq } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import { db } from '../../db/index'
-import { enemies, abilities, items, classes, gems, dungeons, overworldNodes, overworldMaps } from '../../db/schema/game-data'
+import { enemies, abilities, affects, items, classes, gems, dungeons, overworldNodes, overworldMaps } from '../../db/schema/game-data'
 import { apiError } from '../../lib/errors'
 
-type GameDataTable = typeof enemies | typeof abilities | typeof items | typeof classes | typeof gems | typeof dungeons | typeof overworldNodes | typeof overworldMaps
+type GameDataTable = typeof enemies | typeof abilities | typeof affects | typeof items | typeof classes | typeof gems | typeof dungeons | typeof overworldNodes | typeof overworldMaps
 
 function makeEntityRoutes(table: GameDataTable): FastifyPluginAsync {
   return async (app) => {
@@ -45,6 +45,7 @@ function makeEntityRoutes(table: GameDataTable): FastifyPluginAsync {
 const gameDataRoutes: FastifyPluginAsync = async (app) => {
   await app.register(makeEntityRoutes(enemies), { prefix: '/enemies' })
   await app.register(makeEntityRoutes(abilities), { prefix: '/abilities' })
+  await app.register(makeEntityRoutes(affects), { prefix: '/affects' })
   await app.register(makeEntityRoutes(items), { prefix: '/items' })
   await app.register(makeEntityRoutes(classes), { prefix: '/classes' })
   await app.register(makeEntityRoutes(gems), { prefix: '/gems' })

@@ -34,12 +34,10 @@ export interface DungeonNodeDef extends OverworldNodeBase {
 
 export interface TownNodeDef extends OverworldNodeBase {
   nodeType: 'town'
-  /** Item IDs of consumables that can be crafted at this town's Crafting Station */
-  craftableConsumables: string[]
-  /** Gem IDs that can be socketed at this town's Crafting Station */
-  craftableGems: string[]
-  /** Asset ID for the node's overworld map image (64×64 display) */
-  imageId: string | null
+  /** References a TownDef in client-side game data config */
+  townId: string
+  /** NPC IDs present at this town */
+  npcIds: string[]
 }
 
 export type OverworldNodeDef = DungeonNodeDef | TownNodeDef
@@ -58,6 +56,8 @@ export interface OverworldMapDef {
   /** The node ID where the player begins a new game on this map */
   startNodeId: string
   edges: OverworldEdge[]
+  /** 1 = first map, always unlocked. Higher values unlock when the previous map's terminal dungeon is cleared. */
+  order: number
   /** Asset ID for the map's background image (1280×720 display) */
   backgroundId: string | null
 }

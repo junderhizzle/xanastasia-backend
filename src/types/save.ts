@@ -19,18 +19,6 @@ export interface AffectState {
   remainingTurns: number | null
 }
 
-// ─── Inventory ───────────────────────────────────────────────────────────────
-
-export interface EquipmentEntry {
-  itemId: string
-  /**
-   * Gem IDs socketed into each enhancement slot. null = slot is empty.
-   * Length must equal the item definition's enhancementSlots value.
-   * Initialize as Array(enhancementSlots).fill(null) when equipping.
-   */
-  socketedGemIds: (string | null)[]
-}
-
 // ─── Character ───────────────────────────────────────────────────────────────
 
 export interface CharacterState {
@@ -42,12 +30,14 @@ export interface CharacterState {
   currentHp: number
   currentAp: number
   statistics: Statistics
-  /** Equipped gear in each slot. null = slot is empty */
-  equippedItems: Record<EquipmentSlot, EquipmentEntry | null>
+  /** Accumulated from class tier 1 base + each promotion delta; stored directly to avoid recomputation */
+  baseResistances: Resistances
+  /** Equipped gear in each slot. null = slot is empty. Gems are baked into the item at craft time. */
+  equippedItems: Record<EquipmentSlot, string | null>
   activeAffects: AffectState[]
-  /** Ability IDs known by this character, referencing game data ability definitions */
-  abilityIds: string[]
 }
+
+// ─── Inventory ───────────────────────────────────────────────────────────────
 
 export interface MaterialEntry {
   materialId: string
@@ -61,7 +51,7 @@ export interface ConsumableEntry {
 
 export interface InventoryState {
   /** Unequipped gear. Max 99 entries */
-  equipment: EquipmentEntry[]
+  equipment: { itemId: string }[]
   /** Stackable crafting materials */
   materials: MaterialEntry[]
   /** Consumable items. Max 10 slots */
@@ -81,6 +71,7 @@ export const INVENTORY_LIMITS = {
 
 export interface OverworldState {
   currentNodeId: string
+  currentMapId: string
   unlockedNodeIds: string[]
   clearedDungeonIds: string[]
   /** Set when the party is inside a dungeon. null = party is on the overworld */
