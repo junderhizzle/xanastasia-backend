@@ -71,6 +71,7 @@ export interface MaterialDef {
   type: 'material'
   description: string
   iconId: string | null
+  imageId: string | null
 }
 
 // ─── ItemDef ──────────────────────────────────────────────────────────────────

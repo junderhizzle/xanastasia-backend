@@ -44,4 +44,6 @@ export interface EnemyDef {
   xpReward: number
   /** Controls battle AI targeting and ability-selection priorities */
   behaviorRole: BehaviorRole
+  /** Loot table evaluated at end of combat. chance is 0.0–1.0 per entry. */
+  drops?: { materialId: string; quantity: number; chance: number }[]
 }

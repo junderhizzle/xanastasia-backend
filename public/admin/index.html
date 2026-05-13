@@ -219,6 +219,8 @@
       <div class="sidebar-section" style="margin-top:0.5rem">Towns</div>
       <button class="sidebar-item" data-section="entity" data-entity="npcs">NPCs</button>
       <button class="sidebar-item" data-section="entity" data-entity="quests">Quests</button>
+      <div class="sidebar-section" style="margin-top:0.5rem">Crafting</div>
+      <button class="sidebar-item" data-section="entity" data-entity="consumables">Consumables</button>
       <div class="sidebar-section" style="margin-top:0.5rem">Assets</div>
       <button class="sidebar-item" data-section="assets">Library</button>
     </nav>
@@ -466,16 +468,21 @@
           <label class="checkbox-row"><input id="f-ow-hidden" type="checkbox"> Hidden until unlocked</label>
         </div>
       </div>
-      <div class="field" id="f-ow-dungeon-row">
-        <label for="f-ow-dungeonid">Dungeon</label>
-        <select id="f-ow-dungeonid">
-          <option value="">— select dungeon —</option>
-        </select>
+      <div id="f-ow-dungeon-row">
+        <div class="field">
+          <label for="f-ow-dungeonid">Dungeon</label>
+          <select id="f-ow-dungeonid">
+            <option value="">— select dungeon —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="checkbox-row"><input id="f-ow-onetime" type="checkbox"> One-time only <small style="color:var(--muted)">(non-interactive after cleared)</small></label>
+        </div>
       </div>
       <div id="f-ow-town-row" hidden>
         <div class="field">
-          <label for="f-ow-townid">Town ID <small style="color:var(--muted)">(references a TownDef in client config)</small></label>
-          <input id="f-ow-townid" type="text" placeholder="e.g. cinderfell_hamlet">
+          <label for="f-ow-description">Description <small style="color:var(--muted)">(shown in town UI)</small></label>
+          <textarea id="f-ow-description" rows="2"></textarea>
         </div>
         <div class="sub-section">
           <div class="sub-section-label">NPCs <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(present at this town)</small></div>
@@ -659,6 +666,25 @@
       </div>
     </div>
 
+    <!-- Consumable editor section -->
+    <div id="f-consumable-section" hidden>
+      <div class="field">
+        <label for="f-con-desc">Description</label>
+        <textarea id="f-con-desc" rows="2" placeholder="What this consumable does"></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label">Crafting Cost <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(material required at NPC)</small></div>
+        <div style="display:flex;align-items:center;gap:0.5rem">
+          <input id="f-con-mat-id" type="text" placeholder="materialId (e.g. iron_ore)" style="flex:2">
+          <input id="f-con-mat-qty" type="number" min="1" max="999" value="1" placeholder="Qty" style="width:80px">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-con-lore">Lore Text <small style="color:var(--muted)">(optional flavour text)</small></label>
+        <textarea id="f-con-lore" rows="2" placeholder="Leave blank for none"></textarea>
+      </div>
+    </div>
+
     <!-- Overworld map editor section -->
     <div id="f-overworld-map-section" hidden>
       <div class="field">
@@ -672,6 +698,18 @@
           <span id="f-owm-startnode-label" style="font-size:0.8rem;color:var(--muted)"></span>
           <button class="btn-ghost btn-sm" id="f-owm-startnode-clear" style="color:var(--muted)" hidden>Clear</button>
         </div>
+      </div>
+      <div class="field">
+        <label>Terminal Node <small style="color:var(--muted)">(final boss dungeon; clearing it unlocks the next map)</small></label>
+        <div class="asset-assign-row">
+          <button class="btn-ghost btn-sm" id="f-owm-terminalnode-btn">Select Node</button>
+          <span id="f-owm-terminalnode-label" style="font-size:0.8rem;color:var(--muted)"></span>
+          <button class="btn-ghost btn-sm" id="f-owm-terminalnode-clear" style="color:var(--muted)" hidden>Clear</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-owm-welcome-msg">Welcome Message <small style="color:var(--muted)">(shown in a modal the first time this map is accessible)</small></label>
+        <textarea id="f-owm-welcome-msg" rows="2"></textarea>
       </div>
       <div class="sub-section">
         <div class="sub-section-label">Edges <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(undirected — A ↔ B is one edge)</small></div>
@@ -888,7 +926,7 @@
     'overworld-maps': {
       label: 'Overworld Maps', singular: 'Overworld Map',
       assetFields: [{ key: 'backgroundId', label: 'Background', type: 'background' }],
-      defaultData: { startNodeId: null, edges: [], order: 1, backgroundId: null },
+      defaultData: { startNodeId: null, terminalNodeId: null, welcomeMessage: '', edges: [], order: 1, backgroundId: null },
     },
     npcs: {
       label: 'NPCs', singular: 'NPC',
@@ -899,6 +937,11 @@
       label: 'Quests', singular: 'Quest',
       assetFields: [],
       defaultData: { giverNpcId: '', description: '', objectives: [], rewards: [], prerequisiteQuestIds: [], completionDialogue: '' },
+    },
+    consumables: {
+      label: 'Consumables', singular: 'Consumable',
+      assetFields: [],
+      defaultData: { description: '', materialCost: { materialId: '', quantity: 1 }, loreText: null },
     },
   }
 
@@ -937,7 +980,8 @@
 
   // overworld map editor state
   let editingOWEdges = []
-  let owmStartNodeId = null
+  let owmStartNodeId    = null
+  let owmTerminalNodeId = null
 
   // town node editor state
   let editingTownNpcIds = []
@@ -1140,7 +1184,8 @@
     document.getElementById('f-overworld-map-section').hidden  = currentKey !== 'overworld-maps'
     document.getElementById('f-npc-section').hidden            = currentKey !== 'npcs'
     document.getElementById('f-quest-section').hidden          = currentKey !== 'quests'
-    document.getElementById('f-data-field').hidden             = ['abilities', 'items', 'dungeons', 'overworld-nodes', 'overworld-maps', 'npcs', 'quests'].includes(currentKey)
+    document.getElementById('f-consumable-section').hidden     = currentKey !== 'consumables'
+    document.getElementById('f-data-field').hidden             = ['abilities', 'items', 'dungeons', 'overworld-nodes', 'overworld-maps', 'npcs', 'quests', 'consumables'].includes(currentKey)
     // wide modal for entities with complex list builders
     overlay.querySelector('.modal').classList.toggle('modal-wide', ['dungeons', 'overworld-nodes', 'overworld-maps', 'npcs', 'quests'].includes(currentKey))
   }
@@ -1161,6 +1206,7 @@
     editingTownNpcIds = []
     editingNpcQuestIds = []; editingNpcCraftableItems = []; editingNpcCraftableGems = []
     editingQuestObjectives = []; editingQuestRewards = []; editingQuestPrereqIds = []
+    owmTerminalNodeId = null
     modalTitle.textContent = `New ${singular}`
     fId.value = ''; fId.disabled = false
     fName.value = ''
@@ -1190,6 +1236,8 @@
       await renderNpcSection(defaultData)
     } else if (currentKey === 'quests') {
       await renderQuestSection(defaultData)
+    } else if (currentKey === 'consumables') {
+      renderConsumableSection(defaultData)
     } else {
       fData.value = JSON.stringify(defaultData, null, 2)
     }
@@ -1224,7 +1272,8 @@
         editingItemEffects = [...(record.data?.effects ?? [])]
       }
       if (currentKey === 'overworld-maps') {
-        owmStartNodeId = record.data?.startNodeId ?? null
+        owmStartNodeId    = record.data?.startNodeId    ?? null
+        owmTerminalNodeId = record.data?.terminalNodeId ?? null
       }
       if (currentKey === 'overworld-nodes' && record.data?.nodeType === 'town') {
         editingTownNpcIds = [...(record.data?.npcIds ?? [])]
@@ -1269,6 +1318,8 @@
         await renderNpcSection(record.data ?? {})
       } else if (currentKey === 'quests') {
         await renderQuestSection(record.data ?? {})
+      } else if (currentKey === 'consumables') {
+        renderConsumableSection(record.data ?? {})
       } else {
         fData.value = JSON.stringify(record.data, null, 2)
       }
@@ -1384,10 +1435,11 @@
         y: Number(document.getElementById('f-ow-y').value) || 0,
         ...(nodeType === 'dungeon' ? {
           dungeonId: document.getElementById('f-ow-dungeonid').value.trim() || null,
+          oneTimeOnly: document.getElementById('f-ow-onetime').checked,
           imageId: editingAssets['imageId'] ?? null,
         } : {}),
         ...(nodeType === 'town' ? {
-          townId: document.getElementById('f-ow-townid').value.trim() || '',
+          description: document.getElementById('f-ow-description').value.trim(),
           npcIds: [...editingTownNpcIds],
         } : {}),
       }
@@ -1397,7 +1449,9 @@
       const owmOrderVal = parseInt(document.getElementById('f-owm-order').value, 10)
       if (!Number.isInteger(owmOrderVal) || owmOrderVal < 1) { showAlert(modalAlert, 'Order must be a positive integer', 'error'); return }
       parsedData = {
-        startNodeId: owmStartNodeId ?? null,
+        startNodeId:    owmStartNodeId    ?? null,
+        terminalNodeId: owmTerminalNodeId ?? null,
+        welcomeMessage: document.getElementById('f-owm-welcome-msg').value.trim(),
         edges: editingOWEdges.map(e => ({ from: e.from, to: e.to })),
         order: owmOrderVal,
         backgroundId: editingAssets['backgroundId'] ?? null,
@@ -1434,7 +1488,7 @@
       } else if (itype === 'quest') {
         parsedData = { type: 'quest', description: desc, iconId: editingAssets['iconId'] ?? null, imageId: editingAssets['imageId'] ?? null }
       } else {
-        parsedData = { type: 'material', description: desc, iconId: editingAssets['iconId'] ?? null }
+        parsedData = { type: 'material', description: desc, iconId: editingAssets['iconId'] ?? null, imageId: editingAssets['imageId'] ?? null }
       }
     } else if (currentKey === 'npcs') {
       parsedData = {
@@ -1453,6 +1507,15 @@
         rewards:             editingQuestRewards.map(r => r.kind === 'xp' ? { kind: 'xp', amount: Number(r.amount) } : { kind: 'item', itemId: r.itemId, quantity: Number(r.quantity) }),
         prerequisiteQuestIds: [...editingQuestPrereqIds],
         completionDialogue:  document.getElementById('f-q-complete-dlg').value.trim(),
+      }
+    } else if (currentKey === 'consumables') {
+      const matId = document.getElementById('f-con-mat-id').value.trim()
+      if (!matId) { showAlert(modalAlert, 'Crafting cost requires a material ID', 'error'); return }
+      const loreRaw = document.getElementById('f-con-lore').value.trim()
+      parsedData = {
+        description:  document.getElementById('f-con-desc').value.trim(),
+        materialCost: { materialId: matId, quantity: parseInt(document.getElementById('f-con-mat-qty').value) || 1 },
+        loreText:     loreRaw || null,
       }
     } else {
       try { parsedData = JSON.parse(fData.value) }
@@ -2350,10 +2413,13 @@
 
   // ── Overworld map editor ───────────────────────────────
   function renderOWMapSection(data) {
-    owmStartNodeId = data.startNodeId ?? null
+    owmStartNodeId    = data.startNodeId    ?? null
+    owmTerminalNodeId = data.terminalNodeId ?? null
     editingOWEdges = [...(data.edges ?? [])]
     document.getElementById('f-owm-order').value = data.order ?? 1
+    document.getElementById('f-owm-welcome-msg').value = data.welcomeMessage ?? ''
     renderOWStartNodeDisplay()
+    renderOWTerminalNodeDisplay()
     renderOWEdgeList()
   }
 
@@ -2384,6 +2450,35 @@
   document.getElementById('f-owm-startnode-clear').addEventListener('click', () => {
     owmStartNodeId = null
     renderOWStartNodeDisplay()
+  })
+
+  function renderOWTerminalNodeDisplay() {
+    const label   = document.getElementById('f-owm-terminalnode-label')
+    const clearBtn = document.getElementById('f-owm-terminalnode-clear')
+    const pickBtn  = document.getElementById('f-owm-terminalnode-btn')
+    if (!owmTerminalNodeId) {
+      label.textContent = ''
+      clearBtn.hidden = true
+      pickBtn.textContent = 'Select Node'
+    } else {
+      const node = allOWNodesCache.find(n => n.id === owmTerminalNodeId)
+      label.textContent = node ? node.name : owmTerminalNodeId
+      clearBtn.hidden = false
+      pickBtn.textContent = 'Change'
+    }
+  }
+
+  document.getElementById('f-owm-terminalnode-btn').addEventListener('click', () => {
+    openNodePicker(nodeId => {
+      if (!nodeId) return
+      owmTerminalNodeId = nodeId
+      renderOWTerminalNodeDisplay()
+    })
+  })
+
+  document.getElementById('f-owm-terminalnode-clear').addEventListener('click', () => {
+    owmTerminalNodeId = null
+    renderOWTerminalNodeDisplay()
   })
 
   function renderOWEdgeList() {
@@ -2429,6 +2524,14 @@
       })
     }
   })
+
+  // ── Consumable editor ───────────────────────────────────
+  function renderConsumableSection(data) {
+    document.getElementById('f-con-desc').value    = data.description ?? ''
+    document.getElementById('f-con-mat-id').value  = data.materialCost?.materialId ?? ''
+    document.getElementById('f-con-mat-qty').value = data.materialCost?.quantity   ?? 1
+    document.getElementById('f-con-lore').value    = data.loreText ?? ''
+  }
 
   // ── Overworld node picker ───────────────────────────────
   async function openNodePicker(callback) {
@@ -2503,10 +2606,11 @@
     document.getElementById('f-ow-unlock-msg').value   = data.unlockMessage ?? ''
     document.getElementById('f-ow-dungeon-row').hidden = nodeType !== 'dungeon'
     document.getElementById('f-ow-town-row').hidden    = nodeType !== 'town'
-    document.getElementById('f-ow-townid').value       = data.townId ?? ''
+    document.getElementById('f-ow-description').value  = data.description ?? ''
     document.getElementById('f-ow-x').value = data.x ?? 0
     document.getElementById('f-ow-y').value = data.y ?? 0
     populateDungeonSelect(document.getElementById('f-ow-dungeonid'), data.dungeonId ?? null)
+    document.getElementById('f-ow-onetime').checked = data.oneTimeOnly ?? false
     editingOWUnlockConditions = [...(data.unlockConditions ?? [])]
     editingTownNpcIds = [...(data.npcIds ?? [])]
     renderOWUnlockConditionList()

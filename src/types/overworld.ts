@@ -28,19 +28,20 @@ interface OverworldNodeBase {
 export interface DungeonNodeDef extends OverworldNodeBase {
   nodeType: 'dungeon'
   dungeonId: string
-  /** Asset ID for the node's overworld map image (32×32 display) */
+  /** When true, the node becomes non-interactive once its dungeon is in clearedDungeonIds */
+  oneTimeOnly: boolean
+  /** R2 asset ID for the node's map icon. null = not yet assigned; render a placeholder. */
   imageId: string | null
 }
 
 export interface TownNodeDef extends OverworldNodeBase {
   nodeType: 'town'
-  /** References a TownDef in client-side game data config */
-  townId: string
-  /** NPC IDs present at this town */
+  description: string
   npcIds: string[]
 }
 
-export type OverworldNodeDef = DungeonNodeDef | TownNodeDef
+export type OverworldNodeType = 'dungeon' | 'town' | 'hidden'
+export type OverworldNodeDef  = DungeonNodeDef | TownNodeDef
 
 // ─── OverworldMapDef ─────────────────────────────────────────────────────────
 // Shape stored in the `data` jsonb column of the overworld_maps table.
@@ -58,6 +59,10 @@ export interface OverworldMapDef {
   edges: OverworldEdge[]
   /** 1 = first map, always unlocked. Higher values unlock when the previous map's terminal dungeon is cleared. */
   order: number
-  /** Asset ID for the map's background image (1280×720 display) */
+  /** Node ID of the final boss dungeon on this map; clearing it unlocks the next map */
+  terminalNodeId: string
+  /** Shown in a modal the first time this map becomes accessible */
+  welcomeMessage: string
+  /** R2 asset ID for the full-canvas background (1280×720 display). null = use fallback color. */
   backgroundId: string | null
 }
