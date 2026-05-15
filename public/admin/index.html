@@ -303,6 +303,44 @@
         </select>
         <span id="f-enemy-role-hint" style="display:block;font-size:0.75rem;color:var(--muted);margin-top:0.3rem"></span>
       </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-top:0.5rem">
+        <div class="field">
+          <label for="f-en-level">Level</label>
+          <input id="f-en-level" type="number" min="1" value="1">
+        </div>
+        <div class="field">
+          <label for="f-en-xp">XP Reward</label>
+          <input id="f-en-xp" type="number" min="0" value="30">
+        </div>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label">Statistics</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem">
+          <div class="field"><label>Vitality</label><input id="f-en-stat-vitality" type="number" min="0" value="10"></div>
+          <div class="field"><label>Brawn</label><input id="f-en-stat-brawn" type="number" min="0" value="10"></div>
+          <div class="field"><label>Arcana</label><input id="f-en-stat-arcana" type="number" min="0" value="10"></div>
+          <div class="field"><label>Piety</label><input id="f-en-stat-piety" type="number" min="0" value="10"></div>
+          <div class="field"><label>Cunning</label><input id="f-en-stat-cunning" type="number" min="0" value="10"></div>
+          <div class="field"><label>Speed</label><input id="f-en-stat-speed" type="number" min="0" value="10"></div>
+        </div>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label">Resistances</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem">
+          <div class="field"><label>Sharp</label><input id="f-en-res-sharp" type="number" value="0"></div>
+          <div class="field"><label>Blunt</label><input id="f-en-res-blunt" type="number" value="0"></div>
+          <div class="field"><label>Holy</label><input id="f-en-res-holy" type="number" value="0"></div>
+          <div class="field"><label>Unholy</label><input id="f-en-res-unholy" type="number" value="0"></div>
+          <div class="field"><label>Poison</label><input id="f-en-res-poison" type="number" value="0"></div>
+          <div class="field"><label>Fire</label><input id="f-en-res-fire" type="number" value="0"></div>
+          <div class="field"><label>Ice</label><input id="f-en-res-ice" type="number" value="0"></div>
+        </div>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label">Drops <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(optional loot per combat)</small></div>
+        <div id="f-en-drop-list"></div>
+        <button class="btn-ghost btn-sm" id="f-en-add-drop" style="margin-top:0.35rem">+ Add Drop</button>
+      </div>
       <div class="sub-section">
         <div class="sub-section-label">Abilities</div>
         <div id="f-enemy-ability-list"></div>
@@ -338,6 +376,67 @@
         <select id="f-cls-parent">
           <option value="">— select parent class —</option>
         </select>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-label">Stat Growth <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(added each level-up in this tier)</small></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem">
+          <div class="field"><label>Vitality</label><input id="f-cls-sg-vitality" type="number" step="any" value="0"></div>
+          <div class="field"><label>Brawn</label><input id="f-cls-sg-brawn" type="number" step="any" value="0"></div>
+          <div class="field"><label>Arcana</label><input id="f-cls-sg-arcana" type="number" step="any" value="0"></div>
+          <div class="field"><label>Piety</label><input id="f-cls-sg-piety" type="number" step="any" value="0"></div>
+          <div class="field"><label>Cunning</label><input id="f-cls-sg-cunning" type="number" step="any" value="0"></div>
+          <div class="field"><label>Speed</label><input id="f-cls-sg-speed" type="number" step="any" value="0"></div>
+        </div>
+      </div>
+      <div id="f-cls-base-wrap">
+        <div class="sub-section">
+          <div class="sub-section-label">Base Statistics <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(tier 1 starting values)</small></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem">
+            <div class="field"><label>Vitality</label><input id="f-cls-bs-vitality" type="number" min="0" value="10"></div>
+            <div class="field"><label>Brawn</label><input id="f-cls-bs-brawn" type="number" min="0" value="10"></div>
+            <div class="field"><label>Arcana</label><input id="f-cls-bs-arcana" type="number" min="0" value="10"></div>
+            <div class="field"><label>Piety</label><input id="f-cls-bs-piety" type="number" min="0" value="10"></div>
+            <div class="field"><label>Cunning</label><input id="f-cls-bs-cunning" type="number" min="0" value="10"></div>
+            <div class="field"><label>Speed</label><input id="f-cls-bs-speed" type="number" min="0" value="10"></div>
+          </div>
+        </div>
+        <div class="sub-section">
+          <div class="sub-section-label">Base Resistances <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(tier 1 starting values)</small></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem">
+            <div class="field"><label>Sharp</label><input id="f-cls-br-sharp" type="number" value="0"></div>
+            <div class="field"><label>Blunt</label><input id="f-cls-br-blunt" type="number" value="0"></div>
+            <div class="field"><label>Holy</label><input id="f-cls-br-holy" type="number" value="0"></div>
+            <div class="field"><label>Unholy</label><input id="f-cls-br-unholy" type="number" value="0"></div>
+            <div class="field"><label>Poison</label><input id="f-cls-br-poison" type="number" value="0"></div>
+            <div class="field"><label>Fire</label><input id="f-cls-br-fire" type="number" value="0"></div>
+            <div class="field"><label>Ice</label><input id="f-cls-br-ice" type="number" value="0"></div>
+          </div>
+        </div>
+      </div>
+      <div id="f-cls-promo-wrap" hidden>
+        <div class="sub-section">
+          <div class="sub-section-label">Promotion Stats <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(one-time bonus on promotion)</small></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem">
+            <div class="field"><label>Vitality</label><input id="f-cls-ps-vitality" type="number" value="0"></div>
+            <div class="field"><label>Brawn</label><input id="f-cls-ps-brawn" type="number" value="0"></div>
+            <div class="field"><label>Arcana</label><input id="f-cls-ps-arcana" type="number" value="0"></div>
+            <div class="field"><label>Piety</label><input id="f-cls-ps-piety" type="number" value="0"></div>
+            <div class="field"><label>Cunning</label><input id="f-cls-ps-cunning" type="number" value="0"></div>
+            <div class="field"><label>Speed</label><input id="f-cls-ps-speed" type="number" value="0"></div>
+          </div>
+        </div>
+        <div class="sub-section">
+          <div class="sub-section-label">Promotion Resistances <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(one-time bonus on promotion)</small></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem">
+            <div class="field"><label>Sharp</label><input id="f-cls-pr-sharp" type="number" value="0"></div>
+            <div class="field"><label>Blunt</label><input id="f-cls-pr-blunt" type="number" value="0"></div>
+            <div class="field"><label>Holy</label><input id="f-cls-pr-holy" type="number" value="0"></div>
+            <div class="field"><label>Unholy</label><input id="f-cls-pr-unholy" type="number" value="0"></div>
+            <div class="field"><label>Poison</label><input id="f-cls-pr-poison" type="number" value="0"></div>
+            <div class="field"><label>Fire</label><input id="f-cls-pr-fire" type="number" value="0"></div>
+            <div class="field"><label>Ice</label><input id="f-cls-pr-ice" type="number" value="0"></div>
+          </div>
+        </div>
       </div>
       <div class="sub-section">
         <div class="sub-section-label">Abilities</div>
@@ -461,7 +560,6 @@
           <select id="f-ow-nodetype">
             <option value="dungeon">Dungeon</option>
             <option value="town">Town</option>
-            <option value="hidden">Hidden</option>
           </select>
         </div>
         <div class="field" style="display:flex;align-items:flex-end;padding-bottom:0.5rem">
@@ -653,6 +751,7 @@
         <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.5rem">
           <button class="btn-ghost btn-sm" data-q-addreward="item">+ Item</button>
           <button class="btn-ghost btn-sm" data-q-addreward="xp">+ XP</button>
+          <button class="btn-ghost btn-sm" data-q-addreward="unlock">+ Unlock</button>
         </div>
       </div>
       <div class="sub-section">
@@ -956,6 +1055,7 @@
   let editingModifiers       = []
   let editingAbilities       = []   // [{ abilityId, unlockLevel }] for class editor
   let editingEnemyAbilityIds = []   // string[] for enemy editor
+  let editingEnemyDrops      = []   // { materialId, quantity, chance }[]
   let assetCache       = {}   // id → asset row
   let assetTypeFilter  = ''
   let assetSearchVal   = ''
@@ -1185,9 +1285,9 @@
     document.getElementById('f-npc-section').hidden            = currentKey !== 'npcs'
     document.getElementById('f-quest-section').hidden          = currentKey !== 'quests'
     document.getElementById('f-consumable-section').hidden     = currentKey !== 'consumables'
-    document.getElementById('f-data-field').hidden             = ['abilities', 'items', 'dungeons', 'overworld-nodes', 'overworld-maps', 'npcs', 'quests', 'consumables'].includes(currentKey)
+    document.getElementById('f-data-field').hidden             = ['abilities', 'items', 'dungeons', 'overworld-nodes', 'overworld-maps', 'npcs', 'quests', 'consumables', 'enemies', 'classes'].includes(currentKey)
     // wide modal for entities with complex list builders
-    overlay.querySelector('.modal').classList.toggle('modal-wide', ['dungeons', 'overworld-nodes', 'overworld-maps', 'npcs', 'quests'].includes(currentKey))
+    overlay.querySelector('.modal').classList.toggle('modal-wide', ['dungeons', 'overworld-nodes', 'overworld-maps', 'npcs', 'quests', 'enemies', 'classes'].includes(currentKey))
   }
 
   async function openCreate() {
@@ -1198,6 +1298,7 @@
     editingModifiers = []
     editingAbilities = []
     editingEnemyAbilityIds = []
+    editingEnemyDrops = []
     editingDungeonNodes = []
     editingOWUnlockConditions = []
     editingOWEdges = []
@@ -1218,12 +1319,8 @@
       renderAbilitySection(defaultData)
     } else if (currentKey === 'classes') {
       await renderClassSection(defaultData)
-      fData.value = JSON.stringify(buildClassDataJson(defaultData), null, 2)
     } else if (currentKey === 'enemies') {
-      editingEnemyAbilityIds = [...(defaultData.abilityIds ?? [])]
       renderEnemySection(defaultData)
-      const { abilityIds: _a, imageId: _b, behaviorRole: _c, ...jsonPart } = defaultData
-      fData.value = JSON.stringify(jsonPart, null, 2)
     } else if (currentKey === 'items') {
       await renderItemSection(defaultData)
     } else if (currentKey === 'dungeons') {
@@ -1256,6 +1353,7 @@
       editingModifiers = []
       editingAbilities = []
       editingEnemyAbilityIds = []
+      editingEnemyDrops = []
       editingDungeonNodes = []
       editingOWUnlockConditions = []
       editingOWEdges = []
@@ -1264,7 +1362,7 @@
       for (const f of assetFields) {
         editingAssets[f.key] = record.data?.[f.key] ?? null
       }
-      if (currentKey === 'overworld-nodes' && record.data?.nodeType === 'dungeon') {
+      if (currentKey === 'overworld-nodes' && (record.data?.nodeType === 'dungeon' || record.data?.nodeType === 'town')) {
         editingAssets['imageId'] = record.data?.imageId ?? null
       }
       if (currentKey === 'items') {
@@ -1300,12 +1398,8 @@
         renderAbilitySection(record.data)
       } else if (currentKey === 'classes') {
         await renderClassSection(record.data)
-        fData.value = JSON.stringify(buildClassDataJson(record.data), null, 2)
       } else if (currentKey === 'enemies') {
-        editingEnemyAbilityIds = [...(record.data?.abilityIds ?? [])]
         renderEnemySection(record.data ?? {})
-        const { abilityIds: _a, imageId: _b, behaviorRole: _c, ...jsonPart } = record.data ?? {}
-        fData.value = JSON.stringify(jsonPart, null, 2)
       } else if (currentKey === 'items') {
         await renderItemSection(record.data ?? {})
       } else if (currentKey === 'dungeons') {
@@ -1393,22 +1487,45 @@
         parsedData = { type: 'passive', scope: document.getElementById('f-ab-scope').value, modifiers: [...editingModifiers], reactives }
       }
     } else if (currentKey === 'classes') {
-      try { parsedData = JSON.parse(fData.value) }
-      catch { showAlert(modalAlert, 'Data field is not valid JSON', 'error'); return }
       const tier = parseInt(document.getElementById('f-cls-tier').value)
-      parsedData.tier          = tier
-      parsedData.primaryStat   = document.getElementById('f-cls-primary').value
-      parsedData.parentClassId = tier === 1 ? null : (document.getElementById('f-cls-parent').value || null)
-      parsedData.abilities     = [...editingAbilities]
-      for (const f of ENTITIES.classes.assetFields) {
-        parsedData[f.key] = editingAssets[f.key] ?? null
+      const statGrowth = {}
+      for (const k of STAT_KEYS) { const v = Number(document.getElementById(`f-cls-sg-${k}`).value); if (v) statGrowth[k] = v }
+      let tierFields = {}
+      if (tier === 1) {
+        const baseStatistics = {}, baseResistances = {}
+        for (const k of STAT_KEYS) baseStatistics[k] = Number(document.getElementById(`f-cls-bs-${k}`).value) || 0
+        for (const k of RESIST_KEYS) baseResistances[k] = Number(document.getElementById(`f-cls-br-${k.replace('resist_', '')}`).value) || 0
+        tierFields = { baseStatistics, baseResistances }
+      } else {
+        const promotionStats = {}, promotionResistances = {}
+        for (const k of STAT_KEYS) { const v = Number(document.getElementById(`f-cls-ps-${k}`).value); if (v) promotionStats[k] = v }
+        for (const k of RESIST_KEYS) { const v = Number(document.getElementById(`f-cls-pr-${k.replace('resist_', '')}`).value); if (v) promotionResistances[k] = v }
+        tierFields = { promotionStats, promotionResistances }
+      }
+      parsedData = {
+        tier,
+        primaryStat:   document.getElementById('f-cls-primary').value,
+        parentClassId: tier === 1 ? null : (document.getElementById('f-cls-parent').value || null),
+        spriteId:      editingAssets.spriteId   ?? null,
+        portraitId:    editingAssets.portraitId ?? null,
+        statGrowth,
+        abilities:     [...editingAbilities],
+        ...tierFields,
       }
     } else if (currentKey === 'enemies') {
-      try { parsedData = JSON.parse(fData.value) }
-      catch { showAlert(modalAlert, 'Data field is not valid JSON', 'error'); return }
-      parsedData.abilityIds    = [...editingEnemyAbilityIds]
-      parsedData.behaviorRole  = document.getElementById('f-enemy-role').value
-      parsedData.imageId       = editingAssets.imageId ?? null
+      const enStats = {}, enResists = {}
+      for (const k of STAT_KEYS) enStats[k] = Number(document.getElementById(`f-en-stat-${k}`).value) || 0
+      for (const k of RESIST_KEYS) enResists[k] = Number(document.getElementById(`f-en-res-${k.replace('resist_', '')}`).value) || 0
+      parsedData = {
+        imageId:      editingAssets.imageId ?? null,
+        level:        parseInt(document.getElementById('f-en-level').value) || 1,
+        behaviorRole: document.getElementById('f-enemy-role').value,
+        statistics:   enStats,
+        resistances:  enResists,
+        abilityIds:   [...editingEnemyAbilityIds],
+        xpReward:     parseInt(document.getElementById('f-en-xp').value) || 0,
+        ...(editingEnemyDrops.length ? { drops: editingEnemyDrops.map(d => ({ materialId: d.materialId, quantity: parseInt(d.quantity) || 1, chance: parseFloat(d.chance) || 0 })) } : {}),
+      }
     } else if (currentKey === 'dungeons') {
       const lastNode = editingDungeonNodes[editingDungeonNodes.length - 1]
       if (!editingDungeonNodes.length || lastNode?.type !== 'boss') {
@@ -1441,6 +1558,7 @@
         ...(nodeType === 'town' ? {
           description: document.getElementById('f-ow-description').value.trim(),
           npcIds: [...editingTownNpcIds],
+          imageId: editingAssets['imageId'] ?? null,
         } : {}),
       }
     } else if (currentKey === 'overworld-maps') {
@@ -1504,7 +1622,7 @@
         giverNpcId:          document.getElementById('f-q-givnpc').value,
         description:         document.getElementById('f-q-desc').value.trim(),
         objectives:          editingQuestObjectives.map(o => ({ ...o, count: o.count !== undefined ? Number(o.count) : undefined })),
-        rewards:             editingQuestRewards.map(r => r.kind === 'xp' ? { kind: 'xp', amount: Number(r.amount) } : { kind: 'item', itemId: r.itemId, quantity: Number(r.quantity) }),
+        rewards:             editingQuestRewards.map(r => r.kind === 'xp' ? { kind: 'xp', amount: Number(r.amount) } : r.kind === 'unlock' ? { kind: 'unlock', description: r.description ?? '' } : { kind: 'item', itemId: r.itemId, quantity: Number(r.quantity) }),
         prerequisiteQuestIds: [...editingQuestPrereqIds],
         completionDialogue:  document.getElementById('f-q-complete-dlg').value.trim(),
       }
@@ -1987,13 +2105,28 @@
     document.getElementById('f-cls-tier').value    = String(tier)
     document.getElementById('f-cls-primary').value = data.primaryStat ?? 'brawn'
     editingAbilities = [...(data.abilities ?? [])]
+    const sg = data.statGrowth ?? {}
+    for (const k of STAT_KEYS) document.getElementById(`f-cls-sg-${k}`).value = sg[k] ?? 0
+    if (tier === 1) {
+      const bs = data.baseStatistics ?? {}
+      for (const k of STAT_KEYS) document.getElementById(`f-cls-bs-${k}`).value = bs[k] ?? 10
+      const br = data.baseResistances ?? {}
+      for (const k of RESIST_KEYS) document.getElementById(`f-cls-br-${k.replace('resist_', '')}`).value = br[k] ?? 0
+    } else {
+      const ps = data.promotionStats ?? {}
+      for (const k of STAT_KEYS) document.getElementById(`f-cls-ps-${k}`).value = ps[k] ?? 0
+      const pr = data.promotionResistances ?? {}
+      for (const k of RESIST_KEYS) document.getElementById(`f-cls-pr-${k.replace('resist_', '')}`).value = pr[k] ?? 0
+    }
     applyClassTierVisibility(tier)
     await loadClassParentOptions(data.parentClassId ?? null)
     renderClassAbilityList()
   }
 
   function applyClassTierVisibility(tier) {
-    document.getElementById('f-cls-parent-row').hidden = tier === 1
+    document.getElementById('f-cls-parent-row').hidden  = tier === 1
+    document.getElementById('f-cls-base-wrap').hidden   = tier !== 1
+    document.getElementById('f-cls-promo-wrap').hidden  = tier === 1
   }
 
   async function loadClassParentOptions(currentParentId) {
@@ -2029,9 +2162,7 @@
   }
 
   document.getElementById('f-cls-tier').addEventListener('change', e => {
-    const tier = parseInt(e.target.value)
-    applyClassTierVisibility(tier)
-    swapTierFields(tier)
+    applyClassTierVisibility(parseInt(e.target.value))
   })
 
   function swapTierFields(tier) {
@@ -2064,11 +2195,20 @@
   // ── Enemy section ──────────────────────────────────────
   function renderEnemySection(data) {
     const role = data.behaviorRole ?? 'striker'
-    const roleSel  = document.getElementById('f-enemy-role')
-    const roleHint = document.getElementById('f-enemy-role-hint')
-    roleSel.value      = role
-    roleHint.textContent = BEHAVIOR_ROLE_DESCRIPTIONS[role] ?? ''
+    document.getElementById('f-enemy-role').value = role
+    document.getElementById('f-enemy-role-hint').textContent = BEHAVIOR_ROLE_DESCRIPTIONS[role] ?? ''
+    document.getElementById('f-en-level').value = data.level ?? 1
+    document.getElementById('f-en-xp').value    = data.xpReward ?? 30
+    const stats = data.statistics ?? {}
+    for (const k of STAT_KEYS) document.getElementById(`f-en-stat-${k}`).value = stats[k] ?? 10
+    const resists = data.resistances ?? {}
+    for (const k of RESIST_KEYS) {
+      const short = k.replace('resist_', '')
+      document.getElementById(`f-en-res-${short}`).value = resists[k] ?? 0
+    }
+    editingEnemyDrops      = [...(data.drops ?? [])]
     editingEnemyAbilityIds = [...(data.abilityIds ?? [])]
+    renderEnemyDropList()
     renderEnemyAbilityList()
   }
 
@@ -2102,6 +2242,43 @@
     if (!btn) return
     editingEnemyAbilityIds.splice(parseInt(btn.dataset.idx), 1)
     renderEnemyAbilityList()
+  })
+
+  function renderEnemyDropList() {
+    const list = document.getElementById('f-en-drop-list')
+    list.innerHTML = ''
+    for (let i = 0; i < editingEnemyDrops.length; i++) {
+      const d = editingEnemyDrops[i]
+      const row = document.createElement('div')
+      row.className = 'ow-cond-row'
+      row.innerHTML = `
+        <input type="text" value="${esc(d.materialId ?? '')}" data-di="${i}" data-df="materialId" placeholder="material_id" style="flex:2;font-family:monospace;font-size:0.8rem">
+        <input type="number" min="1" value="${esc(String(d.quantity ?? 1))}" data-di="${i}" data-df="quantity" placeholder="Qty" style="width:60px">
+        <input type="number" min="0" max="1" step="0.01" value="${esc(String(d.chance ?? 1))}" data-di="${i}" data-df="chance" placeholder="0–1" style="width:65px" title="Drop chance (0.0–1.0)">
+        <button class="btn-danger btn-sm" data-action="remove-drop" data-i="${i}">×</button>`
+      list.appendChild(row)
+    }
+  }
+
+  document.getElementById('f-en-add-drop').addEventListener('click', () => {
+    editingEnemyDrops.push({ materialId: '', quantity: 1, chance: 1.0 })
+    renderEnemyDropList()
+  })
+
+  document.getElementById('f-en-drop-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="remove-drop"]')
+    if (!btn) return
+    editingEnemyDrops.splice(parseInt(btn.dataset.i), 1)
+    renderEnemyDropList()
+  })
+
+  document.getElementById('f-en-drop-list').addEventListener('input', e => {
+    const el = e.target.closest('[data-di]')
+    if (!el) return
+    const i = parseInt(el.dataset.di), field = el.dataset.df
+    if (field === 'quantity') editingEnemyDrops[i][field] = parseInt(el.value) || 1
+    else if (field === 'chance') editingEnemyDrops[i][field] = parseFloat(el.value) || 0
+    else editingEnemyDrops[i][field] = el.value
   })
 
   // ── Ability editor ─────────────────────────────────────
@@ -2635,9 +2812,9 @@
     const container = document.getElementById('f-ow-image-row')
     if (!container) return
     const nodeType = document.getElementById('f-ow-nodetype').value
-    if (nodeType !== 'dungeon') { container.innerHTML = ''; return }
-    const assetType = 'dungeon'
-    const label     = 'Icon (32×32 display)'
+    if (nodeType !== 'dungeon' && nodeType !== 'town') { container.innerHTML = ''; return }
+    const assetType = nodeType === 'town' ? 'town' : 'dungeon'
+    const label     = nodeType === 'town' ? 'Icon (64×64 display)' : 'Icon (32×32 display)'
     const assetId   = editingAssets['imageId'] ?? null
     const asset     = assetId ? assetCache[assetId] : null
     container.innerHTML = `
@@ -3174,6 +3351,7 @@
       row.className = 'ow-cond-row'
       row.innerHTML = `
         <span style="font-size:0.75rem;color:var(--muted);min-width:90px;flex-shrink:0">${esc(obj.kind)}</span>
+        <input type="text" value="${esc(obj.id ?? '')}" data-qi="${i}" data-qf="id" placeholder="id (e.g. kill_goblins)" style="flex:1.5;font-family:monospace;font-size:0.8rem">
         ${fields}
         <button class="btn-danger btn-sm" data-action="remove-q-obj" data-i="${i}" style="flex-shrink:0">×</button>`
       list.appendChild(row)
@@ -3193,6 +3371,8 @@
           <input type="number" min="1" value="${esc(r.quantity ?? 1)}" data-ri="${i}" data-rf="quantity" placeholder="Qty" style="width:60px">`
       } else if (r.kind === 'xp') {
         fields = `<input type="number" min="0" value="${esc(r.amount ?? 0)}" data-ri="${i}" data-rf="amount" placeholder="XP amount" style="flex:1">`
+      } else if (r.kind === 'unlock') {
+        fields = `<input type="text" value="${esc(r.description ?? '')}" data-ri="${i}" data-rf="description" placeholder="e.g. Unlocks: Eastern Pass" style="flex:1">`
       }
       const row = document.createElement('div')
       row.className = 'ow-cond-row'
@@ -3228,9 +3408,9 @@
     const addObj = e.target.closest('[data-q-addobj]')
     if (addObj) {
       const kind = addObj.dataset.qAddobj
-      const defaults = kind === 'kill'            ? { kind, enemyId: '', count: 1, label: '' }
-                     : kind === 'collect_item'    ? { kind, itemId: '',  count: 1, label: '' }
-                     :                              { kind, dungeonId: '',          label: '' }
+      const defaults = kind === 'kill'            ? { id: '', kind, enemyId: '', count: 1, label: '' }
+                     : kind === 'collect_item'    ? { id: '', kind, itemId: '',  count: 1, label: '' }
+                     :                              { id: '', kind, dungeonId: '',          label: '' }
       editingQuestObjectives.push(defaults)
       renderQuestObjList()
       return
@@ -3238,7 +3418,7 @@
     const addReward = e.target.closest('[data-q-addreward]')
     if (addReward) {
       const kind = addReward.dataset.qAddreward
-      editingQuestRewards.push(kind === 'xp' ? { kind, amount: 0 } : { kind, itemId: '', quantity: 1 })
+      editingQuestRewards.push(kind === 'xp' ? { kind, amount: 0 } : kind === 'unlock' ? { kind, description: '' } : { kind, itemId: '', quantity: 1 })
       renderQuestRewardList()
       return
     }

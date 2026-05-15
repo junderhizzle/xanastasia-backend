@@ -2,13 +2,14 @@
 // Shape stored in the `data` jsonb column of the quests table.
 
 export type QuestObjective =
-  | { kind: 'kill';            enemyId: string;   count: number; label: string }
-  | { kind: 'collect_item';    itemId: string;    count: number; label: string }
-  | { kind: 'dungeon_cleared'; dungeonId: string;               label: string }
+  | { id: string; kind: 'kill';            enemyId: string;   count: number; label: string }
+  | { id: string; kind: 'collect_item';    itemId: string;    count: number; label: string }
+  | { id: string; kind: 'dungeon_cleared'; dungeonId: string;               label: string }
 
 export type QuestReward =
-  | { kind: 'item'; itemId: string; quantity: number }
-  | { kind: 'xp';   amount: number }
+  | { kind: 'item';   itemId: string; quantity: number }
+  | { kind: 'xp';     amount: number }
+  | { kind: 'unlock'; description: string }
 
 export interface QuestDef {
   /** NPC that gives and completes this quest */
