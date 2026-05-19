@@ -34,6 +34,10 @@ export const BEHAVIOR_ROLE_DESCRIPTIONS: Record<BehaviorRole, string> = {
 // Shape stored in the `data` jsonb column of the enemies table.
 // Read-only during gameplay; editable via admin console.
 
+export type DropEntry =
+  | { type: 'material';  materialId: string;  quantity: number; chance: number }
+  | { type: 'equipment'; equipmentId: string;                   chance: number }
+
 export interface EnemyDef {
   imageId: string | null
   level: number
@@ -45,5 +49,5 @@ export interface EnemyDef {
   /** Controls battle AI targeting and ability-selection priorities */
   behaviorRole: BehaviorRole
   /** Loot table evaluated at end of combat. chance is 0.0–1.0 per entry. */
-  drops?: { materialId: string; quantity: number; chance: number }[]
+  drops?: DropEntry[]
 }

@@ -39,8 +39,6 @@ export interface TownNodeDef extends OverworldNodeBase {
   /** Flavour text shown in the town header */
   description: string
   npcIds: string[]
-  /** R2 asset ID for the town's map icon (128×128 stored). null = not yet assigned. */
-  imageId: string | null
 }
 
 export type OverworldNodeType = 'dungeon' | 'town'

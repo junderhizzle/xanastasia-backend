@@ -15,6 +15,9 @@
     "seed:admin": "tsx src/scripts/seed-admin.ts",
     "migrate:r2-keys": "tsx src/scripts/migrate-r2-keys.ts",
     "migrate:save-data": "tsx src/scripts/migrate-save-data.ts",
+    "migrate:items": "tsx src/scripts/migrate-items.ts",
+    "migrate:enemy-drops": "tsx src/scripts/migrate-enemy-drops.ts",
+    "migrate:town-nodes": "tsx src/scripts/migrate-town-nodes.ts",
     "seed:test-abilities": "tsx src/scripts/seed-test-abilities.ts"
   },
   "keywords": [],

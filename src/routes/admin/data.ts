@@ -3,11 +3,11 @@ import { eq } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import { db } from '../../db/index'
-import { enemies, abilities, affects, items, classes, gems, dungeons, overworldNodes, overworldMaps, npcs, quests, consumables } from '../../db/schema/game-data'
+import { enemies, abilities, affects, items, classes, gems, dungeons, overworldNodes, overworldMaps, npcs, quests, consumables, equipment, materials } from '../../db/schema/game-data'
 import { requireAdminAuth } from '../../lib/session'
 import { apiError } from '../../lib/errors'
 
-type GameDataTable = typeof enemies | typeof abilities | typeof affects | typeof items | typeof classes | typeof gems | typeof dungeons | typeof overworldNodes | typeof overworldMaps | typeof npcs | typeof quests | typeof consumables
+type GameDataTable = typeof enemies | typeof abilities | typeof affects | typeof items | typeof classes | typeof gems | typeof dungeons | typeof overworldNodes | typeof overworldMaps | typeof npcs | typeof quests | typeof consumables | typeof equipment | typeof materials
 
 const createBody = z.object({
   id: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/, 'ID may only contain lowercase letters, numbers, and underscores'),
@@ -126,6 +126,8 @@ const adminDataRoutes: FastifyPluginAsync = async (app) => {
   await app.register(makeAdminEntityRoutes(npcs),           { prefix: '/npcs' })
   await app.register(makeAdminEntityRoutes(quests),         { prefix: '/quests' })
   await app.register(makeAdminEntityRoutes(consumables),    { prefix: '/consumables' })
+  await app.register(makeAdminEntityRoutes(equipment),      { prefix: '/equipment' })
+  await app.register(makeAdminEntityRoutes(materials),      { prefix: '/materials' })
 }
 
 export default adminDataRoutes
