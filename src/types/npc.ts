@@ -2,7 +2,7 @@
 // Shape stored in the `data` jsonb column of the npcs table.
 
 export interface CraftableEntry {
-  /** itemId or gemId */
+  /** consumableId or gemId */
   id: string
   /** Quest that must be completed before this recipe is visible. null = always available. */
   requiredQuestId: string | null

@@ -695,7 +695,7 @@
       <div class="sub-section">
         <div class="sub-section-label">Crafting Cost <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(material required at NPC)</small></div>
         <div style="display:flex;align-items:center;gap:0.5rem">
-          <input id="f-con-mat-id" type="text" placeholder="materialId (e.g. iron_ore)" style="flex:2">
+          <select id="f-con-mat-id" style="flex:2"><option value="">— select material —</option></select>
           <input id="f-con-mat-qty" type="number" min="1" max="999" value="1" placeholder="Qty" style="width:80px">
         </div>
       </div>
@@ -1141,10 +1141,11 @@
   // entity caches (loaded on first use, invalidated on save)
   let allNpcsCache      = []
   let allQuestsCache    = []
-  let allItemsCache     = []
-  let allGemsCache      = []
-  let allEquipmentCache = []
-  let allMaterialsCache = []
+  let allItemsCache        = []
+  let allConsumablesCache  = []
+  let allGemsCache         = []
+  let allEquipmentCache    = []
+  let allMaterialsCache    = []
 
   // picker state
   let pickerResolve   = null
@@ -1371,7 +1372,7 @@
     } else if (currentKey === 'quests') {
       await renderQuestSection(defaultData)
     } else if (currentKey === 'consumables') {
-      renderConsumableSection(defaultData)
+      await renderConsumableSection(defaultData)
     } else if (currentKey === 'equipment') {
       editingEquipGrantedAbilityId = null
       renderEquipmentSection(defaultData)
@@ -1451,7 +1452,7 @@
       } else if (currentKey === 'quests') {
         await renderQuestSection(record.data ?? {})
       } else if (currentKey === 'consumables') {
-        renderConsumableSection(record.data ?? {})
+        await renderConsumableSection(record.data ?? {})
       } else if (currentKey === 'equipment') {
         editingEquipGrantedAbilityId = record.data?.grantedAbilityId ?? null
         renderEquipmentSection(record.data ?? {})
@@ -1640,7 +1641,7 @@
         giverNpcId:          document.getElementById('f-q-givnpc').value,
         description:         document.getElementById('f-q-desc').value.trim(),
         objectives:          editingQuestObjectives.map(o => ({ ...o, count: o.count !== undefined ? Number(o.count) : undefined })),
-        rewards:             editingQuestRewards.map(r => r.kind === 'xp' ? { kind: 'xp', amount: Number(r.amount) } : r.kind === 'unlock' ? { kind: 'unlock', description: r.description ?? '' } : { kind: 'item', itemId: r.itemId, quantity: Number(r.quantity) }),
+        rewards:             editingQuestRewards.map(r => r.kind === 'xp' ? { kind: 'xp', amount: Number(r.amount) } : r.kind === 'unlock' ? { kind: 'unlock', description: r.description ?? '' } : { kind: 'item', itemKind: r.itemKind ?? 'quest_item', itemId: r.itemId, quantity: Number(r.quantity) }),
         prerequisiteQuestIds: [...editingQuestPrereqIds],
         completionDialogue:  document.getElementById('f-q-complete-dlg').value.trim(),
       }
@@ -1715,7 +1716,8 @@
       if (currentKey === 'overworld-nodes') allOWNodesCache   = []
       if (currentKey === 'npcs')            allNpcsCache      = []
       if (currentKey === 'quests')          allQuestsCache    = []
-      if (currentKey === 'items')           allItemsCache     = []
+      if (currentKey === 'items')           allItemsCache       = []
+      if (currentKey === 'consumables')    allConsumablesCache = []
       if (currentKey === 'gems')            allGemsCache      = []
       if (currentKey === 'equipment')       allEquipmentCache = []
       if (currentKey === 'materials')       allMaterialsCache = []
@@ -2780,10 +2782,14 @@
   })
 
   // ── Consumable editor ───────────────────────────────────
-  function renderConsumableSection(data) {
+  async function renderConsumableSection(data) {
+    await loadMaterialsCache()
+    const selectedId = data.materialCost?.materialId ?? ''
+    const matSel = document.getElementById('f-con-mat-id')
+    matSel.innerHTML = `<option value="">— select material —</option>` +
+      allMaterialsCache.map(m => `<option value="${esc(m.id)}"${m.id === selectedId ? ' selected' : ''}>${esc(m.name)} (${esc(m.id)})</option>`).join('')
+    document.getElementById('f-con-mat-qty').value = data.materialCost?.quantity ?? 1
     document.getElementById('f-con-desc').value    = data.description ?? ''
-    document.getElementById('f-con-mat-id').value  = data.materialCost?.materialId ?? ''
-    document.getElementById('f-con-mat-qty').value = data.materialCost?.quantity   ?? 1
     document.getElementById('f-con-lore').value    = data.loreText ?? ''
   }
 
@@ -3151,6 +3157,11 @@
     const res = await fetch(`${API}/admin/data/items`, { credentials: 'include' })
     if (res.ok) allItemsCache = await res.json()
   }
+  async function loadConsumablesCache() {
+    if (allConsumablesCache.length) return
+    const res = await fetch(`${API}/admin/data/consumables`, { credentials: 'include' })
+    if (res.ok) allConsumablesCache = await res.json()
+  }
   async function loadGemsCache() {
     if (allGemsCache.length) return
     const res = await fetch(`${API}/admin/data/gems`, { credentials: 'include' })
@@ -3211,7 +3222,7 @@
 
   // ── NPC editor ─────────────────────────────────────────
   async function renderNpcSection(data) {
-    await Promise.all([loadQuestsCache(), loadItemsCache(), loadGemsCache()])
+    await Promise.all([loadQuestsCache(), loadConsumablesCache(), loadGemsCache()])
     document.getElementById('f-npc-greeting').value = data.greeting ?? ''
     editingNpcQuestIds       = [...(data.questIds ?? [])]
     editingNpcCraftableItems = [...(data.craftableItems ?? [])]
@@ -3242,7 +3253,7 @@
 
   function renderNpcCraftList(kind) {
     const arr  = kind === 'item' ? editingNpcCraftableItems : editingNpcCraftableGems
-    const cache = kind === 'item' ? allItemsCache : allGemsCache
+    const cache = kind === 'item' ? allConsumablesCache : allGemsCache
     const list = document.getElementById(`f-npc-craft-${kind}-list`)
     list.innerHTML = ''
     for (let i = 0; i < arr.length; i++) {
@@ -3309,7 +3320,7 @@
 
   // ── Quest editor ───────────────────────────────────────
   async function renderQuestSection(data) {
-    await Promise.all([loadNpcsCache(), loadQuestsCache(), loadItemsCache(), loadDungeonsCache(), loadEnemiesCache()])
+    await Promise.all([loadNpcsCache(), loadQuestsCache(), loadItemsCache(), loadConsumablesCache(), loadEquipmentCache(), loadMaterialsCache(), loadDungeonsCache(), loadEnemiesCache()])
     document.getElementById('f-q-desc').value        = data.description ?? ''
     document.getElementById('f-q-complete-dlg').value = data.completionDialogue ?? ''
     editingQuestObjectives = [...(data.objectives ?? [])]
@@ -3321,6 +3332,18 @@
     renderQuestObjList()
     renderQuestRewardList()
     renderQuestPrereqList()
+  }
+
+  function itemKindCache(kind) {
+    if (kind === 'consumable') return allConsumablesCache
+    if (kind === 'equipment')  return allEquipmentCache
+    if (kind === 'material')   return allMaterialsCache
+    return allItemsCache  // quest_item
+  }
+
+  function itemKindOpts(selected) {
+    return [['quest_item','Quest Item'],['consumable','Consumable'],['equipment','Equipment'],['material','Material']]
+      .map(([v, l]) => `<option value="${v}"${(selected??'quest_item')===v?' selected':''}>${l}</option>`).join('')
   }
 
   function renderQuestObjList() {
@@ -3336,9 +3359,10 @@
           <input type="number" min="1" value="${esc(obj.count ?? 1)}" data-qi="${i}" data-qf="count" placeholder="Count" style="width:60px">
           <input type="text" value="${esc(obj.label ?? '')}" data-qi="${i}" data-qf="label" placeholder="Label" style="flex:2">`
       } else if (obj.kind === 'collect_item') {
-        const opts = allItemsCache.map(it => `<option value="${esc(it.id)}"${it.id === obj.itemId ? ' selected' : ''}>${esc(it.name)}</option>`).join('')
+        const itemOpts = itemKindCache(obj.itemKind).map(it => `<option value="${esc(it.id)}"${it.id === obj.itemId ? ' selected' : ''}>${esc(it.name)}</option>`).join('')
         fields = `
-          <select data-qi="${i}" data-qf="itemId" style="flex:2"><option value="">— item —</option>${opts}</select>
+          <select data-qi="${i}" data-qf="itemKind" style="flex:1.5">${itemKindOpts(obj.itemKind)}</select>
+          <select data-qi="${i}" data-qf="itemId" style="flex:2"><option value="">— item —</option>${itemOpts}</select>
           <input type="number" min="1" value="${esc(obj.count ?? 1)}" data-qi="${i}" data-qf="count" placeholder="Count" style="width:60px">
           <input type="text" value="${esc(obj.label ?? '')}" data-qi="${i}" data-qf="label" placeholder="Label" style="flex:2">`
       } else if (obj.kind === 'dungeon_cleared') {
@@ -3351,7 +3375,7 @@
       row.className = 'ow-cond-row'
       row.innerHTML = `
         <span style="font-size:0.75rem;color:var(--muted);min-width:90px;flex-shrink:0">${esc(obj.kind)}</span>
-        <input type="text" value="${esc(obj.id ?? '')}" data-qi="${i}" data-qf="id" placeholder="id (e.g. kill_goblins)" style="flex:1.5;font-family:monospace;font-size:0.8rem">
+        <input type="text" value="${esc(obj.id ?? '')}" data-qi="${i}" data-qf="id" placeholder="obj id (e.g. kill_goblins)" style="flex:1.5;font-family:monospace;font-size:0.8rem">
         ${fields}
         <button class="btn-danger btn-sm" data-action="remove-q-obj" data-i="${i}" style="flex-shrink:0">×</button>`
       list.appendChild(row)
@@ -3365,9 +3389,10 @@
       const r = editingQuestRewards[i]
       let fields = ''
       if (r.kind === 'item') {
-        const opts = allItemsCache.map(it => `<option value="${esc(it.id)}"${it.id === r.itemId ? ' selected' : ''}>${esc(it.name)}</option>`).join('')
+        const itemOpts = itemKindCache(r.itemKind).map(it => `<option value="${esc(it.id)}"${it.id === r.itemId ? ' selected' : ''}>${esc(it.name)}</option>`).join('')
         fields = `
-          <select data-ri="${i}" data-rf="itemId" style="flex:2"><option value="">— item —</option>${opts}</select>
+          <select data-ri="${i}" data-rf="itemKind" style="flex:1.5">${itemKindOpts(r.itemKind)}</select>
+          <select data-ri="${i}" data-rf="itemId" style="flex:2"><option value="">— item —</option>${itemOpts}</select>
           <input type="number" min="1" value="${esc(r.quantity ?? 1)}" data-ri="${i}" data-rf="quantity" placeholder="Qty" style="width:60px">`
       } else if (r.kind === 'xp') {
         fields = `<input type="number" min="0" value="${esc(r.amount ?? 0)}" data-ri="${i}" data-rf="amount" placeholder="XP amount" style="flex:1">`
@@ -3409,7 +3434,7 @@
     if (addObj) {
       const kind = addObj.dataset.qAddobj
       const defaults = kind === 'kill'            ? { id: '', kind, enemyId: '', count: 1, label: '' }
-                     : kind === 'collect_item'    ? { id: '', kind, itemId: '',  count: 1, label: '' }
+                     : kind === 'collect_item'    ? { id: '', kind, itemKind: 'quest_item', itemId: '', count: 1, label: '' }
                      :                              { id: '', kind, dungeonId: '',          label: '' }
       editingQuestObjectives.push(defaults)
       renderQuestObjList()
@@ -3418,7 +3443,7 @@
     const addReward = e.target.closest('[data-q-addreward]')
     if (addReward) {
       const kind = addReward.dataset.qAddreward
-      editingQuestRewards.push(kind === 'xp' ? { kind, amount: 0 } : kind === 'unlock' ? { kind, description: '' } : { kind, itemId: '', quantity: 1 })
+      editingQuestRewards.push(kind === 'xp' ? { kind, amount: 0 } : kind === 'unlock' ? { kind, description: '' } : { kind, itemKind: 'quest_item', itemId: '', quantity: 1 })
       renderQuestRewardList()
       return
     }
@@ -3445,13 +3470,17 @@
     const objSel = e.target.closest('[data-qi]')
     if (objSel) {
       const idx = parseInt(objSel.dataset.qi)
-      editingQuestObjectives[idx] = { ...editingQuestObjectives[idx], [objSel.dataset.qf]: objSel.value }
+      const field = objSel.dataset.qf
+      editingQuestObjectives[idx] = { ...editingQuestObjectives[idx], [field]: objSel.value }
+      if (field === 'itemKind') { editingQuestObjectives[idx].itemId = ''; renderQuestObjList() }
       return
     }
     const rewSel = e.target.closest('[data-ri]')
     if (rewSel) {
       const idx = parseInt(rewSel.dataset.ri)
-      editingQuestRewards[idx] = { ...editingQuestRewards[idx], [rewSel.dataset.rf]: rewSel.value }
+      const field = rewSel.dataset.rf
+      editingQuestRewards[idx] = { ...editingQuestRewards[idx], [field]: rewSel.value }
+      if (field === 'itemKind') { editingQuestRewards[idx].itemId = ''; renderQuestRewardList() }
     }
   })
   document.getElementById('f-quest-section').addEventListener('input', e => {
