@@ -2,7 +2,7 @@
 // Keep in sync with xanastasia/src/constants/StatKeys.ts
 
 export type StatKey = 'vitality' | 'brawn' | 'arcana' | 'piety' | 'cunning' | 'speed'
-export type ResistKey = 'resist_sharp' | 'resist_blunt' | 'resist_holy' | 'resist_unholy' | 'resist_poison' | 'resist_fire' | 'resist_ice'
+export type ResistKey = 'resist_sharp' | 'resist_blunt' | 'resist_pierce' | 'resist_holy' | 'resist_unholy' | 'resist_poison' | 'resist_fire' | 'resist_ice'
 export type EquipmentSlot = 'head' | 'necklace' | 'cloak' | 'arms' | 'hands' | 'body' | 'waist' | 'legs' | 'feet' | 'weapon'
 
 // ─── Statistics & Resistances ────────────────────────────────────────────────

@@ -332,6 +332,7 @@
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem">
           <div class="field"><label>Sharp</label><input id="f-en-res-sharp" type="number" value="0"></div>
           <div class="field"><label>Blunt</label><input id="f-en-res-blunt" type="number" value="0"></div>
+          <div class="field"><label>Pierce</label><input id="f-en-res-pierce" type="number" value="0"></div>
           <div class="field"><label>Holy</label><input id="f-en-res-holy" type="number" value="0"></div>
           <div class="field"><label>Unholy</label><input id="f-en-res-unholy" type="number" value="0"></div>
           <div class="field"><label>Poison</label><input id="f-en-res-poison" type="number" value="0"></div>
@@ -411,6 +412,7 @@
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem">
             <div class="field"><label>Sharp</label><input id="f-cls-br-sharp" type="number" value="0"></div>
             <div class="field"><label>Blunt</label><input id="f-cls-br-blunt" type="number" value="0"></div>
+            <div class="field"><label>Pierce</label><input id="f-cls-br-pierce" type="number" value="0"></div>
             <div class="field"><label>Holy</label><input id="f-cls-br-holy" type="number" value="0"></div>
             <div class="field"><label>Unholy</label><input id="f-cls-br-unholy" type="number" value="0"></div>
             <div class="field"><label>Poison</label><input id="f-cls-br-poison" type="number" value="0"></div>
@@ -436,6 +438,7 @@
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem">
             <div class="field"><label>Sharp</label><input id="f-cls-pr-sharp" type="number" value="0"></div>
             <div class="field"><label>Blunt</label><input id="f-cls-pr-blunt" type="number" value="0"></div>
+            <div class="field"><label>Pierce</label><input id="f-cls-pr-pierce" type="number" value="0"></div>
             <div class="field"><label>Holy</label><input id="f-cls-pr-holy" type="number" value="0"></div>
             <div class="field"><label>Unholy</label><input id="f-cls-pr-unholy" type="number" value="0"></div>
             <div class="field"><label>Poison</label><input id="f-cls-pr-poison" type="number" value="0"></div>
@@ -755,6 +758,7 @@
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem">
           <div class="field"><label>Sharp</label><input id="f-eq-res-sharp" type="number" value="0"></div>
           <div class="field"><label>Blunt</label><input id="f-eq-res-blunt" type="number" value="0"></div>
+          <div class="field"><label>Pierce</label><input id="f-eq-res-pierce" type="number" value="0"></div>
           <div class="field"><label>Holy</label><input id="f-eq-res-holy" type="number" value="0"></div>
           <div class="field"><label>Unholy</label><input id="f-eq-res-unholy" type="number" value="0"></div>
           <div class="field"><label>Poison</label><input id="f-eq-res-poison" type="number" value="0"></div>
@@ -986,7 +990,7 @@
         level: 1,
         behaviorRole: 'striker',
         statistics: { vitality: 10, brawn: 10, arcana: 10, piety: 10, cunning: 10, speed: 10 },
-        resistances: { resist_sharp: 0, resist_blunt: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 },
+        resistances: { resist_sharp: 0, resist_blunt: 0, resist_pierce: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 },
         abilityIds: [], xpReward: 30,
       },
     },
@@ -1014,7 +1018,7 @@
         { key: 'spriteId',   label: 'Sprite (combat)',    type: 'class_sprite' },
         { key: 'portraitId', label: 'Portrait (party screen)', type: 'class_portrait' },
       ],
-      defaultData: { tier: 1, primaryStat: 'brawn', parentClassId: null, spriteId: null, portraitId: null, statGrowth: {}, abilities: [], baseStatistics: { vitality: 10, brawn: 10, arcana: 10, piety: 10, cunning: 10, speed: 10 }, baseResistances: { resist_sharp: 0, resist_blunt: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 } },
+      defaultData: { tier: 1, primaryStat: 'brawn', parentClassId: null, spriteId: null, portraitId: null, statGrowth: {}, abilities: [], baseStatistics: { vitality: 10, brawn: 10, arcana: 10, piety: 10, cunning: 10, speed: 10 }, baseResistances: { resist_sharp: 0, resist_blunt: 0, resist_pierce: 0, resist_holy: 0, resist_unholy: 0, resist_poison: 0, resist_fire: 0, resist_ice: 0 } },
     },
     gems: {
       label: 'Gems', singular: 'Gem',
@@ -2113,8 +2117,8 @@
   }
 
   const STAT_KEYS    = ['vitality','brawn','arcana','piety','cunning','speed']
-  const RESIST_KEYS  = ['resist_sharp','resist_blunt','resist_holy','resist_unholy','resist_poison','resist_fire','resist_ice']
-  const DAMAGE_TYPES = ['sharp','blunt','holy','unholy','poison','fire','ice']
+  const RESIST_KEYS  = ['resist_sharp','resist_blunt','resist_pierce','resist_holy','resist_unholy','resist_poison','resist_fire','resist_ice']
+  const DAMAGE_TYPES = ['sharp','blunt','pierce','holy','unholy','poison','fire','ice']
   const EFFECT_KINDS  = ['damage','heal','restore_ap','apply_affect','remove_affect']
   const FORMULA_VARS  = [...STAT_KEYS, 'primaryStat']
 
@@ -2140,7 +2144,7 @@
       return {
         statGrowth: data.statGrowth ?? {},
         baseStatistics:  data.baseStatistics  ?? { vitality:10, brawn:10, arcana:10, piety:10, cunning:10, speed:10 },
-        baseResistances: data.baseResistances ?? { resist_sharp:0, resist_blunt:0, resist_holy:0, resist_unholy:0, resist_poison:0, resist_fire:0, resist_ice:0 },
+        baseResistances: data.baseResistances ?? { resist_sharp:0, resist_blunt:0, resist_pierce:0, resist_holy:0, resist_unholy:0, resist_poison:0, resist_fire:0, resist_ice:0 },
       }
     } else {
       return {

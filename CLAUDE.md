@@ -50,6 +50,20 @@ Any change to these files requires a front-end handoff brief (`/handoff`).
 | `town` | 64×64 | 128×128 | Overworld node |
 | `background` | 1280×720 | 2560×1440 | Overworld map |
 
+## Source control
+
+This project uses two separate git repositories
+| Repo | Purpose |
+|------|---------|
+| `xanastasia` | Phaser game client |
+| `xanastasia-api` (this repo) | Node backend (Express/Fastify + PostgreSQL) |
+
+Always:
+- check git status before major changes
+- avoid modifying unrelated files
+- preserve architectural consistency
+- suggest commits after stable milestones
+
 ## Don't
 - Construct R2/CDN URLs manually — use `getAssetUrl(id)`
 - Register `@fastify/multipart` without explicit `fileSize` limit

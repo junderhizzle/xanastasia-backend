@@ -29,7 +29,7 @@ export type TargetType =
 // ─── Damage types ─────────────────────────────────────────────────────────────
 // Keep in sync with ResistKey in save.ts (strips 'resist_' prefix)
 
-export type DamageType = 'sharp' | 'blunt' | 'holy' | 'unholy' | 'poison' | 'fire' | 'ice'
+export type DamageType = 'sharp' | 'blunt' | 'pierce' | 'holy' | 'unholy' | 'poison' | 'fire' | 'ice'
 
 // 'weapon' is a meta-type used only in ability effect definitions.
 // The engine resolves it to the acting character's equipped weapon damageType before resistance lookup.

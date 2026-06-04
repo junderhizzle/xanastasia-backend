@@ -74,6 +74,7 @@ One section per changed area (only include sections with actual changes). Sectio
 End with:
 - **No migrations required** — reason, or
 - **Migration required** — what changed and whether deployment order matters
+- and "Run git add/commit/push after each stable update"
 
 ---
 
